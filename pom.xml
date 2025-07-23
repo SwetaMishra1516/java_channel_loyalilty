@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>javaUserPanel</groupId>
-	<artifactId>demo</artifactId>
+	<artifactId>channelLoyality</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>winCentive</name>
 	<description>win Centive User Panel web Project Java</description>

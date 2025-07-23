@@ -14,7 +14,7 @@ import java.util.Map;
 public class HealthCheck {
     @GetMapping("channelLoyality/healthcheck")
     public String healthCheck() {
-        return "healthy hai";
+        return "I'm healthy project";
     }
 
     @Autowired
