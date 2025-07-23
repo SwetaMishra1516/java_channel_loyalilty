@@ -12,7 +12,7 @@ import java.util.Map;
 
 @RestController
 public class HealthCheck {
-    @GetMapping("channelLoyality/health")
+    @GetMapping("channelLoyality/healthcheck")
     public String healthCheck() {
         return "healthy hai";
     }
