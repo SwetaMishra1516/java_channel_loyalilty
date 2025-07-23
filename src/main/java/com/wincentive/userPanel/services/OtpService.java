@@ -14,24 +14,30 @@ public class OtpService {
     @Autowired
     private UserOtpRepository userOtpRepository;
 
-    public void generateAndSaveOtp(UserOtpRequest request) {
-        Integer otp = new Random().nextInt(900000) + 100000;
+    public String generateAndSaveOtp(UserOtpRequest request) {
+        // OTP generate (6-digit)
+        int otpInt = new Random().nextInt(900000) + 100000;
+        String otp = String.valueOf(otpInt);
 
         System.out.println("OTP for mobile " + request.getMobileNumber() + " is: " + otp);
 
+        // Save in DB
         UserOtp userOtp = UserOtp.builder()
-                .userId((long) request.getUserId())
-                .adminId(request.getAdminId())
-                .otp(otp)
+                .userId(Long.valueOf(request.getUserId()))
+                .adminId(Integer.valueOf(request.getAdminId()))
+                .otp(Integer.parseInt(otp))
                 .status(1)
                 .createdDate(LocalDateTime.now())
-                .createdBy(request.getClientId())  // ✅ yeh String hona chahiye
-                .description("OTP sent to user")   // ✅ static description
+                .createdBy(request.getClientId())
+                .description("OTP sent to user")
                 .expiryDate(LocalDateTime.now().plusMinutes(5))
                 .resend(0)
                 .mobileNumber(request.getMobileNumber())
                 .build();
 
         userOtpRepository.save(userOtp);
+
+        return otp;
     }
+
 }
