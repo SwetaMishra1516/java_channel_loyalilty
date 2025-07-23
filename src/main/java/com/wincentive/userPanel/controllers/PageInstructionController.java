@@ -3,7 +3,7 @@ package com.wincentive.userPanel.controllers;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.userPanel.configurations.EncryptDecrypt;
 import com.wincentive.userPanel.requestDTO.CommonRequest;
-import com.wincentive.userPanel.responseDTO.PageInstructionDTO;
+import com.wincentive.userPanel.responseDTO.PageInstructionResponseDTO;
 import com.wincentive.userPanel.services.PageInstructionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -38,7 +38,7 @@ public class PageInstructionController {
             CommonRequest request = mapper.readValue(decryptedJson, CommonRequest.class);
             String userType = request.getUserType();
 
-            List<PageInstructionDTO> instructions = pageInstructionService.getInstructionsByUserType(userType);
+            List<PageInstructionResponseDTO> instructions = pageInstructionService.getInstructionsByUserType(userType);
 
             response.put("status", "200");
             response.put("success", 1);

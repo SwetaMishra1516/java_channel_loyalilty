@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PageInstructionDTO {
+public class PageInstructionResponseDTO {
     private String mainPageInstructions;
     private String userType;
 }

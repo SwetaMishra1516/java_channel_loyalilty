@@ -2,7 +2,7 @@ package com.wincentive.userPanel.services;
 
 import com.wincentive.userPanel.models.PageInstruction;
 import com.wincentive.userPanel.repositories.PageInstructionRepository;
-import com.wincentive.userPanel.responseDTO.PageInstructionDTO;
+import com.wincentive.userPanel.responseDTO.PageInstructionResponseDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -13,12 +13,12 @@ public class PageInstructionService {
     @Autowired
     private PageInstructionRepository pageInstructionRepository;
 
-    public List<PageInstructionDTO> getInstructionsByUserType(String userType) {
+    public List<PageInstructionResponseDTO> getInstructionsByUserType(String userType) {
         List<PageInstruction> instructions = pageInstructionRepository.findByUserType(userType);
 
         // Convert entity list to DTO list
         return instructions.stream()
-                .map(instruction -> new PageInstructionDTO(
+                .map(instruction -> new PageInstructionResponseDTO(
                         instruction.getMainPageInstructions(),
                         instruction.getUserType()))
                 .toList();
