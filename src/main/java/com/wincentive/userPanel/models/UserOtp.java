@@ -27,7 +27,7 @@ public class UserOtp {
 
     private LocalDateTime createdDate;
 
-    private Integer createdBy;
+    private String createdBy;
 
     private String description;
 

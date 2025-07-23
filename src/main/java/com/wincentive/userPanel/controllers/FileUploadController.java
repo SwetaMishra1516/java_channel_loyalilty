@@ -20,6 +20,7 @@ import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 
+@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/channelLoyality")
 public class FileUploadController {
@@ -66,6 +67,7 @@ public class FileUploadController {
         return new SecretKeySpec(saltValue.getBytes(StandardCharsets.UTF_8), algorithm);
     }
 
+    @CrossOrigin(origins = "*")
     @PostMapping("/fileUpload")
     public ResponseEntity<BaseApiResponse> uploadOnS3(
             @RequestParam(value = "file", required = false) List<MultipartFile> myList,

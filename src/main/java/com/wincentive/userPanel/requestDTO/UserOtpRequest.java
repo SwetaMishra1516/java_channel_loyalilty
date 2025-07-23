@@ -1,16 +1,17 @@
 package com.wincentive.userPanel.requestDTO;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
 public class UserOtpRequest {
-    private Long userId;
+    private int sendOtp;
+    private int call;
+    private int sms;
+    private int userId;
     private String mobileNumber;
-    private Integer adminId;
-    private Integer createdBy;
-    private String description;
+    private int adminId;
+    private String adminCode;
+    private String device;
+    private String deviceId;
+    private String clientId;
 }

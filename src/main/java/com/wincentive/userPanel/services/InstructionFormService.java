@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -28,26 +29,29 @@ public class InstructionFormService {
             List<FormFieldResponse> fieldResponses = fields.stream().map(field ->
                     FormFieldResponse.builder()
                             .autoId(field.getAutoId())
-                            .label(field.getLabel())
-                            .type(field.getType())
-                            .placeHolder(field.getPlaceHolder())
-                            .options(field.getOptions())
-                            .status(field.getStatus())
-                            .formShowType(field.getFormShowType())
-                            .formSaveType(field.getFormSaveType())
-                            .isEditable(field.getIsEditable())
-                            .sequence(field.getSequence())
+                            .label(Optional.ofNullable(field.getLabel()).orElse(""))
+                            .type(Optional.ofNullable(field.getType()).orElse(""))
+                            .placeHolder(Optional.ofNullable(field.getPlaceHolder()).orElse(""))
+                            .options(Optional.ofNullable(field.getOptions()).orElse(""))
+                            .status(field.getStatus() != null ? field.getStatus() : 0)
+                            .formShowType(Optional.ofNullable(field.getFormShowType()).orElse(""))
+                            .formSaveType(Optional.ofNullable(field.getFormSaveType()).orElse(""))
+                            .isEditable(Optional.ofNullable(field.getIsEditable()).orElse("0"))
+                            .visibilityRules(Optional.ofNullable(field.getVisibilityRules()).orElse(""))
+                            .validationRules(Optional.ofNullable(field.getValidationRules()).orElse(""))
+                            .sequence(field.getSequence() != null ? field.getSequence() : 0)
+                            .typeId(field.getTypeId())
                             .build()
             ).toList();
 
             FormTypeResponse response = FormTypeResponse.builder()
                     .autoId(formType.getAutoId())
-                    .formName(formType.getFormName())
-                    .type(formType.getType())
-                    .descriptions(formType.getDescriptions())
-                    .sequence(formType.getSequence())
-                    .status(formType.getStatus())
-                    .userType(formType.getUserType())
+                    .formName(Optional.ofNullable(formType.getFormName()).orElse(""))
+                    .type(Optional.ofNullable(formType.getType()).orElse(""))
+                    .descriptions(Optional.ofNullable(formType.getDescriptions()).orElse(""))
+                    .sequence(formType.getSequence() != null ? formType.getSequence() : 0)
+                    .status(formType.getStatus() != null ? formType.getStatus() : 0)
+                    .userType(Optional.ofNullable(formType.getUserType()).orElse(""))
                     .fields(fieldResponses)
                     .build();
 

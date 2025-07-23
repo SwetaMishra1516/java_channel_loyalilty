@@ -9,20 +9,19 @@ import com.wincentive.userPanel.requestDTO.UserOtpRequest;
 import com.wincentive.userPanel.responseDTO.BaseApiResponse;
 import com.wincentive.userPanel.responseDTO.FormTypeResponse;
 import com.wincentive.userPanel.services.InstructionFormService;
+import com.wincentive.userPanel.services.OtpService;
 import com.wincentive.userPanel.services.PageInstructionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 
+@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/channelLoyality")
 public class PageInstructionController {
@@ -35,7 +34,10 @@ public class PageInstructionController {
     private EncryptDecrypt encryptDecrypt;
     @Autowired
     private UserOtpRepository userOtpRepository;
+    @Autowired
+    private OtpService otpService;
 
+    @CrossOrigin(origins = "*")
     @PostMapping("/getInstructions")
     public ResponseEntity<BaseApiResponse> getInstructions(@RequestBody Map<String, String> requestBody) {
         try {
@@ -60,6 +62,7 @@ public class PageInstructionController {
         }
     }
 
+    @CrossOrigin(origins = "*")
     @PostMapping("/getFormDataByUserType")
     public ResponseEntity<BaseApiResponse> getFormData(@RequestBody Map<String, String> requestBody) {
         try {
@@ -79,6 +82,7 @@ public class PageInstructionController {
         }
     }
 
+    @CrossOrigin(origins = "*")
     @PostMapping("/sendOtp")
     public ResponseEntity<Map<String, Object>> sendOtp(@RequestBody Map<String, String> body) {
         Map<String, Object> response = new HashMap<>();
@@ -86,26 +90,11 @@ public class PageInstructionController {
 
         try {
             String checksum = body.get("checksum");
-            String decryptedJson = encryptDecrypt.decryptText(checksum); // Tumhara decrypt method
+            String decryptedJson = encryptDecrypt.decryptText(checksum);
+
             UserOtpRequest request = mapper.readValue(decryptedJson, UserOtpRequest.class);
 
-            Integer otp = new Random().nextInt(900000) + 100000; // 6 digit OTP
-            System.out.println("OTP for mobile " + request.getMobileNumber() + " is: " + otp);
-
-            UserOtp userOtp = UserOtp.builder()
-                    .userId(request.getUserId())
-                    .adminId(request.getAdminId())
-                    .otp(otp)
-                    .status(1)
-                    .createdDate(LocalDateTime.now())
-                    .createdBy(request.getCreatedBy())
-                    .description(request.getDescription())
-                    .expiryDate(LocalDateTime.now().plusMinutes(5)) // 5 min expiry
-                    .resend(0)
-                    .mobileNumber(request.getMobileNumber())
-                    .build();
-
-            userOtpRepository.save(userOtp);
+            otpService.generateAndSaveOtp(request);
 
             response.put("success", 1);
             response.put("message", "OTP sent successfully");
