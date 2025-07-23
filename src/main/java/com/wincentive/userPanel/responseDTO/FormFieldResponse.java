@@ -13,11 +13,14 @@ public class FormFieldResponse {
     private Long autoId;
     private String label;
     private String type;
+    private Integer typeId;
     private String placeHolder;
     private String options;
     private Integer status;
-    private String fieldValue;
     private String formShowType;
     private String formSaveType;
     private String isEditable;
+    private String visibilityRules;
+    private String validationRules;
+    private Integer sequence;
 }

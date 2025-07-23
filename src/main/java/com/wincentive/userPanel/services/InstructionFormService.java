@@ -10,7 +10,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -34,12 +33,12 @@ public class InstructionFormService {
                             .placeHolder(field.getPlaceHolder())
                             .options(field.getOptions())
                             .status(field.getStatus())
-                            .fieldValue(field.getFieldValue())
                             .formShowType(field.getFormShowType())
                             .formSaveType(field.getFormSaveType())
                             .isEditable(field.getIsEditable())
+                            .sequence(field.getSequence())
                             .build()
-            ).collect(Collectors.toList());
+            ).toList();
 
             FormTypeResponse response = FormTypeResponse.builder()
                     .autoId(formType.getAutoId())
