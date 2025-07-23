@@ -21,7 +21,7 @@ import java.util.Collections;
 import java.util.List;
 
 @RestController
-@RequestMapping("/file")
+@RequestMapping("/channelLoyality")
 public class FileUploadController {
     @Value("${aws.baseUrl}")
     private String awsBaseUrl;
@@ -66,7 +66,7 @@ public class FileUploadController {
         return new SecretKeySpec(saltValue.getBytes(StandardCharsets.UTF_8), algorithm);
     }
 
-    @PostMapping("/upload")
+    @PostMapping("/fileUpload")
     public ResponseEntity<BaseApiResponse> uploadOnS3(
             @RequestParam(value = "file", required = false) List<MultipartFile> myList,
             @RequestParam(value = "uniqueId", required = false) String uniqueId) {
