@@ -1,7 +1,7 @@
 package com.wincentive.userPanel.services;
 
-import com.wincentive.userPanel.models.FormField;
-import com.wincentive.userPanel.models.FormType;
+import com.wincentive.userPanel.models.DynamicFormField;
+import com.wincentive.userPanel.models.DynamicFormType;
 import com.wincentive.userPanel.repositories.FormFieldRepository;
 import com.wincentive.userPanel.repositories.FormTypeRepository;
 import com.wincentive.userPanel.responseDTO.FormFieldResponse;
@@ -20,11 +20,11 @@ public class InstructionFormService {
     private final FormFieldRepository formFieldRepository;
 
     public List<FormTypeResponse> getFormTypesByUserType(String userType) {
-        List<FormType> formTypes = formTypeRepository.findByUserType(userType);
+        List<DynamicFormType> formTypes = formTypeRepository.findByUserType(userType);
         List<FormTypeResponse> responseList = new ArrayList<>();
 
-        for (FormType formType : formTypes) {
-            List<FormField> fields = formFieldRepository.findByTypeId(formType.getAutoId().intValue());
+        for (DynamicFormType formType : formTypes) {
+            List<DynamicFormField> fields = formFieldRepository.findByTypeId(formType.getAutoId().intValue());
 
             List<FormFieldResponse> fieldResponses = fields.stream().map(field ->
                     FormFieldResponse.builder()
@@ -41,6 +41,7 @@ public class InstructionFormService {
                             .validationRules(Optional.ofNullable(field.getValidationRules()).orElse(""))
                             .sequence(field.getSequence() != null ? field.getSequence() : 0)
                             .typeId(field.getTypeId())
+                            .fieldValue(Optional.ofNullable(field.getFieldValue()).orElse(""))
                             .build()
             ).toList();
 

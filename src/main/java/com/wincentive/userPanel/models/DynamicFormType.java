@@ -9,7 +9,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class FormType {
+public class DynamicFormType {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

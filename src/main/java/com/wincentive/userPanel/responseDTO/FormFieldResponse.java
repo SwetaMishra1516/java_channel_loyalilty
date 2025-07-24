@@ -23,4 +23,5 @@ public class FormFieldResponse {
     private String visibilityRules;
     private String validationRules;
     private Integer sequence;
+    private String fieldValue;
 }

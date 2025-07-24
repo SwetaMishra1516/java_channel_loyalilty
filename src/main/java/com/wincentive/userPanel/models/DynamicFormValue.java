@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class FormValue {
+public class DynamicFormValue {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
