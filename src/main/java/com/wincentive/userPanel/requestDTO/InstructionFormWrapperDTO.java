@@ -1,15 +1,11 @@
 package com.wincentive.userPanel.requestDTO;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
+import java.util.List;
 
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class CommonRequest {
+public class InstructionFormWrapperDTO {
+    private List<InstructionFormRequestDTO> data;
     private String adminCode;
     private String device;
     private String deviceId;

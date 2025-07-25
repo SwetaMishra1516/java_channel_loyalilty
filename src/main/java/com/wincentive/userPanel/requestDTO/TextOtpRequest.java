@@ -15,6 +15,4 @@ public class TextOtpRequest {
     private String countryCode;
     private String templateId;
     private String senderId;
-
-    // Getters and Setters
 }

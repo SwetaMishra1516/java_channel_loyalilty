@@ -6,12 +6,9 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class PageInstructionService {
-
     @Autowired
     private PageInstructionRepository pageInstructionRepository;
-
     public String getMainInstructionByUserTypeAndStatus(String userType, Integer status) {
         return pageInstructionRepository.findMainPageInstructionsByUserTypeAndStatus(userType, status);
     }
-
 }

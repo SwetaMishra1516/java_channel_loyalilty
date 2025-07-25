@@ -41,6 +41,9 @@ public class BusinessInformation {
     @Column(name = "city")
     private String city;
 
+    @Column(name = "Zone")
+    private String Zone;
+
     @Column(name = "distributorCode")
     private String distributorCode;
 

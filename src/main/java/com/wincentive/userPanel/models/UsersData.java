@@ -17,6 +17,7 @@ import java.util.Date;
 public class UsersData {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "autoId")
     private Long autoId;
 

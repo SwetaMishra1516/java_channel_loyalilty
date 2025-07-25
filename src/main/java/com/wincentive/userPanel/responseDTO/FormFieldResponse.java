@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.util.Map;
 
 @Data
 @AllArgsConstructor
@@ -20,8 +21,8 @@ public class FormFieldResponse {
     private String formShowType;
     private String formSaveType;
     private String isEditable;
-    private String visibilityRules;
-    private String validationRules;
+    private Map<String, Object> visibilityRules;
+    private Map<String, Object> validationRules;
     private Integer sequence;
     private String fieldValue;
 }

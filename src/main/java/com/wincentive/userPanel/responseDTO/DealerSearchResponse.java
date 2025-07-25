@@ -7,7 +7,8 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PageInstructionResponseDTO {
-    private String mainPageInstructions;
-    private String userType;
+public class DealerSearchResponse {
+    private String distributorCode;
+    private String mobileNumber;
+    private String shopName;
 }

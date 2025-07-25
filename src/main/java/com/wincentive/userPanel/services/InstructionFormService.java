@@ -1,5 +1,6 @@
 package com.wincentive.userPanel.services;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.userPanel.models.DynamicFormField;
 import com.wincentive.userPanel.models.DynamicFormType;
 import com.wincentive.userPanel.repositories.FormFieldRepository;
@@ -7,10 +8,9 @@ import com.wincentive.userPanel.repositories.FormTypeRepository;
 import com.wincentive.userPanel.responseDTO.FormFieldResponse;
 import com.wincentive.userPanel.responseDTO.FormTypeResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -19,6 +19,9 @@ public class InstructionFormService {
     private final FormTypeRepository formTypeRepository;
     private final FormFieldRepository formFieldRepository;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     public List<FormTypeResponse> getFormTypesByUserType(String userType) {
         List<DynamicFormType> formTypes = formTypeRepository.findByUserType(userType);
         List<FormTypeResponse> responseList = new ArrayList<>();
@@ -26,25 +29,39 @@ public class InstructionFormService {
         for (DynamicFormType formType : formTypes) {
             List<DynamicFormField> fields = formFieldRepository.findByTypeId(formType.getAutoId().intValue());
 
-            List<FormFieldResponse> fieldResponses = fields.stream().map(field ->
-                    FormFieldResponse.builder()
-                            .autoId(field.getAutoId())
-                            .label(Optional.ofNullable(field.getLabel()).orElse(""))
-                            .type(Optional.ofNullable(field.getType()).orElse(""))
-                            .placeHolder(Optional.ofNullable(field.getPlaceHolder()).orElse(""))
-                            .options(Optional.ofNullable(field.getOptions()).orElse(""))
-                            .status(field.getStatus() != null ? field.getStatus() : 0)
-                            .formShowType(Optional.ofNullable(field.getFormShowType()).orElse(""))
-                            .formSaveType(Optional.ofNullable(field.getFormSaveType()).orElse(""))
-                            .isEditable(Optional.ofNullable(field.getIsEditable()).orElse("0"))
-                            .visibilityRules(Optional.ofNullable(field.getVisibilityRules()).orElse(""))
-                            .validationRules(Optional.ofNullable(field.getValidationRules()).orElse(""))
-                            .sequence(field.getSequence() != null ? field.getSequence() : 0)
-                            .typeId(field.getTypeId())
-                            .fieldValue(Optional.ofNullable(field.getFieldValue()).orElse(""))
-                            .build()
-            ).toList();
-
+            List<FormFieldResponse> fieldResponses = fields.stream().map(field -> {
+                Map<String, Object> validationMap = null;
+                Map<String, Object> visibilityMap = null;
+                try {
+                    String rules = field.getValidationRules();
+                    String ruless = field.getVisibilityRules();
+                    if (rules != null && !rules.trim().isEmpty()) {
+                        validationMap = objectMapper.readValue(rules, Map.class);
+                    }
+                    if (ruless != null && !ruless.trim().isEmpty()) {
+                        visibilityMap = objectMapper.readValue(ruless, Map.class);
+                    }
+                } catch (Exception e) {
+                    validationMap = new HashMap<>();
+                    visibilityMap = new HashMap<>();
+                }
+                return FormFieldResponse.builder()
+                        .autoId(field.getAutoId())
+                        .label(Optional.ofNullable(field.getLabel()).orElse(""))
+                        .type(Optional.ofNullable(field.getType()).orElse(""))
+                        .placeHolder(Optional.ofNullable(field.getPlaceHolder()).orElse(""))
+                        .options(Optional.ofNullable(field.getOptions()).orElse(""))
+                        .status(field.getStatus() != null ? field.getStatus() : 0)
+                        .formShowType(Optional.ofNullable(field.getFormShowType()).orElse(""))
+                        .formSaveType(Optional.ofNullable(field.getFormSaveType()).orElse(""))
+                        .isEditable(Optional.ofNullable(field.getIsEditable()).orElse("0"))
+                        .visibilityRules(visibilityMap)
+                        .validationRules(validationMap)
+                        .sequence(field.getSequence() != null ? field.getSequence() : 0)
+                        .typeId(field.getTypeId())
+                        .fieldValue(Optional.ofNullable(field.getFieldValue()).orElse(""))
+                        .build();
+            }).toList();
             FormTypeResponse response = FormTypeResponse.builder()
                     .autoId(formType.getAutoId())
                     .formName(Optional.ofNullable(formType.getFormName()).orElse(""))
@@ -55,10 +72,9 @@ public class InstructionFormService {
                     .userType(Optional.ofNullable(formType.getUserType()).orElse(""))
                     .fields(fieldResponses)
                     .build();
-
             responseList.add(response);
         }
-
         return responseList;
     }
+
 }

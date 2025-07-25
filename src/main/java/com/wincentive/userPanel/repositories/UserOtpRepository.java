@@ -6,5 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface UserOtpRepository extends JpaRepository<UserOtp, Long> {
-    // Add custom queries if needed
+    UserOtp findTopByMobileNumberOrderByCreatedDateDesc(String mobileNumber);
+
 }

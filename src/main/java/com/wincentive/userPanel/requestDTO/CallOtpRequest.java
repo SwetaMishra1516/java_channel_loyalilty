@@ -8,8 +8,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CallOtpRequest {
-    private String mobileNumber;
+    private String toNumber;
     private String uniqueId;
-    private String countryCode;
+    private String country_code;
     private String otp;
 }
