@@ -3,12 +3,11 @@ package com.wincentive.userPanel.services;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.userPanel.models.DynamicFormField;
 import com.wincentive.userPanel.models.DynamicFormType;
-import com.wincentive.userPanel.repositories.FormFieldRepository;
-import com.wincentive.userPanel.repositories.FormTypeRepository;
+import com.wincentive.userPanel.read_repo.FormFieldRepository;
+import com.wincentive.userPanel.read_repo.FormTypeRepository;
 import com.wincentive.userPanel.responseDTO.FormFieldResponse;
 import com.wincentive.userPanel.responseDTO.FormTypeResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.*;
 
@@ -18,9 +17,7 @@ public class InstructionFormService {
 
     private final FormTypeRepository formTypeRepository;
     private final FormFieldRepository formFieldRepository;
-
-    @Autowired
-    private ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper;
 
     public List<FormTypeResponse> getFormTypesByUserType(String userType) {
         List<DynamicFormType> formTypes = formTypeRepository.findByUserType(userType);

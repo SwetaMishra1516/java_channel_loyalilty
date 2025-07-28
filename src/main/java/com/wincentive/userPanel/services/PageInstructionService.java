@@ -1,13 +1,15 @@
 package com.wincentive.userPanel.services;
 
-import com.wincentive.userPanel.repositories.PageInstructionRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.wincentive.userPanel.read_repo.PageInstructionRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class PageInstructionService {
-    @Autowired
-    private PageInstructionRepository pageInstructionRepository;
+
+    private final PageInstructionRepository pageInstructionRepository;
+
     public String getMainInstructionByUserTypeAndStatus(String userType, Integer status) {
         return pageInstructionRepository.findMainPageInstructionsByUserTypeAndStatus(userType, status);
     }

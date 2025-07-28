@@ -2,6 +2,7 @@ package com.wincentive.userPanel.controllers;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wincentive.userPanel.constants.AppConstants;
 import com.wincentive.userPanel.responseDTO.BaseApiResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -22,7 +23,7 @@ import java.util.List;
 
 @CrossOrigin(origins = "*")
 @RestController
-@RequestMapping("/channelLoyality")
+@RequestMapping(AppConstants.BASE_API)
 public class FileUploadController {
     @Value("${aws.baseUrl}")
     private String awsBaseUrl;
@@ -49,16 +50,13 @@ public class FileUploadController {
         if (plainText == null) {
             throw new IllegalArgumentException("Input text cannot be null");
         }
-
         Key saltKey = getSalt();
         try {
             Cipher cipher = Cipher.getInstance(encryptionCipherAlgorithm);
             cipher.init(Cipher.ENCRYPT_MODE, saltKey);
-
             byte[] encodedValue = cipher.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
             return Base64.getEncoder().encodeToString(encodedValue);
         } catch (Exception e) {
-            e.printStackTrace();
             throw new RuntimeException("Failed to encrypt data", e);
         }
     }
@@ -67,8 +65,7 @@ public class FileUploadController {
         return new SecretKeySpec(saltValue.getBytes(StandardCharsets.UTF_8), algorithm);
     }
 
-    @CrossOrigin(origins = "*")
-    @PostMapping("/fileUpload")
+    @RequestMapping(AppConstants.FILE_UPLOAD)
     public ResponseEntity<BaseApiResponse> uploadOnS3(
             @RequestParam(value = "file", required = false) List<MultipartFile> myList,
             @RequestParam(value = "uniqueId", required = false) String uniqueId) {
@@ -108,20 +105,20 @@ public class FileUploadController {
 
                 JsonNode listNode = responseData.path("data").path("list");
                 BaseApiResponse baseApiResponse = new BaseApiResponse();
-                baseApiResponse.setSuccess(1);
-                baseApiResponse.setStatus("200");
-                baseApiResponse.setMessage("Create Data SuccessFully");
+                baseApiResponse.setSuccess(AppConstants.SUCCESS);
+                baseApiResponse.setStatus(AppConstants.STATUS_OK);
+                baseApiResponse.setMessage(AppConstants.CREATED_DATA);
                 baseApiResponse.setData(Collections.singletonMap("list", listNode));
 
                 return new ResponseEntity<>(baseApiResponse, HttpStatus.OK);
             } else {
-                throw new RuntimeException("External API returned status: " + response.getStatusCode());
+                throw new RuntimeException(AppConstants.RETURN_STATUS + response.getStatusCode());
             }
         } catch (Exception e) {
             BaseApiResponse baseApiResponse = new BaseApiResponse();
             baseApiResponse.setMessage(e.getMessage());
-            baseApiResponse.setStatus("405");
-            baseApiResponse.setSuccess(0);
+            baseApiResponse.setStatus(AppConstants.STATUS_BAD);
+            baseApiResponse.setSuccess(AppConstants.FAILURE);
             return new ResponseEntity<>(baseApiResponse, HttpStatus.CONFLICT);
         }
     }

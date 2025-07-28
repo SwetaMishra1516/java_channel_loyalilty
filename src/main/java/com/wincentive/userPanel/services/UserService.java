@@ -1,16 +1,18 @@
 package com.wincentive.userPanel.services;
 
-import com.wincentive.userPanel.repositories.UsersDataRepository;
+import com.wincentive.userPanel.read_repo.UsersDataRepository;
 import com.wincentive.userPanel.responseDTO.DealerSearchResponse;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class UserService {
-    @Autowired
-    private UsersDataRepository userDataRespository;
+
+    private final UsersDataRepository userDataRepository;
+
     public List<DealerSearchResponse> searchDealerUnified(String searchText) {
-        return userDataRespository.searchDealers(searchText);
+        return userDataRepository.searchDealers(searchText);
     }
 }

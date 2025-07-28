@@ -3,24 +3,24 @@ package com.wincentive.userPanel.services;
 import com.wincentive.userPanel.models.BusinessInformation;
 import com.wincentive.userPanel.models.UserKycDocuments;
 import com.wincentive.userPanel.models.UsersData;
-import com.wincentive.userPanel.repositories.BusinessInformationRepository;
-import com.wincentive.userPanel.repositories.UserKycDocumentsRepository;
-import com.wincentive.userPanel.repositories.UsersDataRepository;
+import com.wincentive.userPanel.write_repo.BusinessInformationRepository;
+import com.wincentive.userPanel.write_repo.UserKycDocumentsRepository;
+import com.wincentive.userPanel.read_repo.UsersDataRepository;
 import com.wincentive.userPanel.requestDTO.FormFieldDTO;
 import com.wincentive.userPanel.requestDTO.InstructionFormRequestDTO;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class FormDataService {
 
-    @Autowired
-    private UsersDataRepository usersDataRepository;
-    @Autowired private BusinessInformationRepository businessInfoRepository;
-    @Autowired private UserKycDocumentsRepository kycRepository;
+    private final UsersDataRepository usersDataRepository;
+    private final BusinessInformationRepository businessInfoRepository;
+    private final UserKycDocumentsRepository kycRepository;
 
     public void saveDynamicFormData(List<InstructionFormRequestDTO> formList) {
         UsersData userData = new UsersData();
