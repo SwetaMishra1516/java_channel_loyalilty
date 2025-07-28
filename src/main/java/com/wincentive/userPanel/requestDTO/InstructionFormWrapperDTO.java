@@ -1,14 +1,15 @@
 package com.wincentive.userPanel.requestDTO;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import java.util.List;
 
 @Data
-public class InstructionFormWrapperDTO {
+@NoArgsConstructor
+@AllArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class InstructionFormWrapperDTO  extends CommonRequest{
     private List<InstructionFormRequestDTO> data;
-    private String adminCode;
-    private String device;
-    private String deviceId;
-    private String adminID;
-    private String clientId;
 }

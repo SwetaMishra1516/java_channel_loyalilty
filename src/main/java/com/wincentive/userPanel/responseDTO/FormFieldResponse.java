@@ -25,4 +25,5 @@ public class FormFieldResponse {
     private Map<String, Object> validationRules;
     private Integer sequence;
     private String fieldValue;
+    private String saveColumnName;
 }

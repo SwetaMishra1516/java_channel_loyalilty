@@ -1,6 +1,7 @@
 package com.wincentive.userPanel.services;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wincentive.userPanel.constants.AppConstants;
 import com.wincentive.userPanel.models.UserOtp;
 import com.wincentive.userPanel.repositories.UserOtpRepository;
 import com.wincentive.userPanel.requestDTO.*;
@@ -37,17 +38,79 @@ public class OtpService {
     @Autowired
     private RestTemplate restTemplate;
 
+    public Map<String, Object> handleOtpRequest(String decryptedJson) {
+        Map<String, Object> response = new HashMap<>();
+        ObjectMapper mapper = new ObjectMapper();
+
+        try {
+            Map<String, Object> decryptedMap = mapper.readValue(decryptedJson, Map.class);
+
+            String sendOtpFlag = String.valueOf(decryptedMap.get("sendOtp"));
+            String verifyOtp = String.valueOf(decryptedMap.get("veriftOtp"));
+            String mobileNumber = String.valueOf(decryptedMap.get("mobileNumber"));
+
+            if ("0".equals(sendOtpFlag)) {
+                return verifyOtp(mobileNumber, verifyOtp);
+            }
+
+            UserOtpRequest request = mapper.convertValue(decryptedMap, UserOtpRequest.class);
+            String otp = this.generateAndSaveOtp(request);
+
+            if ("1".equals(sendOtpFlag)) {
+                if (request.getEmail() != null && !request.getEmail().isEmpty()) {
+                    this.sendEmail(request.getEmail(), otp);
+                }
+                TextOtpRequest smsRequest = this.buildSmsRequest(request.getMobileNumber(), otp);
+                this.sendSms(smsRequest);
+            }
+
+            if ("1".equals(String.valueOf(decryptedMap.get("call")))) {
+                CallOtpRequest voiceRequest = new CallOtpRequest(
+                        request.getMobileNumber(), "WINCENTIVE(*&^%$#$%$^&*()_%$", "91", otp);
+                this.sendVoiceSms(voiceRequest);
+            }
+
+            response.put("success", AppConstants.SUCCESS);
+            response.put("message", AppConstants.OTP_SUCCESS);
+            response.put("status", AppConstants.STATUS_OK);
+
+        } catch (Exception e) {
+            response.put("success", AppConstants.FAILURE);
+            response.put("message", AppConstants.ERROR_PREFIX + e.getMessage());
+            response.put("status", AppConstants.STATUS_ERROR);
+        }
+
+        return response;
+    }
+
+    private Map<String, Object> verifyOtp(String mobileNumber, String verifyOtp) {
+        Map<String, Object> response = new HashMap<>();
+
+        UserOtp latestOtp = userOtpRepository.findTopByMobileNumberOrderByCreatedDateDesc(mobileNumber);
+
+        if (latestOtp != null && latestOtp.getStatus() == 1 && String.valueOf(latestOtp.getOtp()).equals(verifyOtp)) {
+            latestOtp.setStatus(0);
+            userOtpRepository.save(latestOtp);
+            response.put("success", AppConstants.SUCCESS);
+            response.put("message", AppConstants.OTP_VERIFIED);
+            response.put("status", AppConstants.STATUS_OK);
+        } else {
+            response.put("success", AppConstants.FAILURE);
+            response.put("message", AppConstants.OTP_FAILED);
+            response.put("status", AppConstants.STATUS_BAD);
+        }
+
+        return response;
+    }
+
     public String generateAndSaveOtp(UserOtpRequest request) {
         int otpInt = new Random().nextInt(900000) + 100000;
         String otp = String.valueOf(otpInt);
         UserOtp userOtp = UserOtp.builder()
-                .adminId(Integer.valueOf(request.getAdminId()))
                 .otp(Integer.parseInt(otp))
                 .status(1)
-                .createdDate(LocalDateTime.now())
-                .createdBy(request.getClientId())
                 .description("OTP sent to user")
-                .expiryDate(LocalDateTime.now().plusMinutes(5))
+                .expiryDate(LocalDateTime.now().plusMinutes(1))
                 .resend(0)
                 .mobileNumber(request.getMobileNumber())
                 .build();
@@ -141,7 +204,7 @@ public class OtpService {
     }
 
     private String buildOtpMessage(String otp) {
-        return "Dear User, your OTP is: " + otp + ". Valid for 5 minutes.";
+        return "Dear User, your OTP is: " + otp + ". Valid for 1 minutes.";
     }
 
     private String getEncrypted(String plainText) {

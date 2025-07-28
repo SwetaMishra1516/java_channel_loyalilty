@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface UserKycDocumentsRepository extends JpaRepository<UserKycDocuments, Integer> {
-    // Custom query methods if needed
+
 }

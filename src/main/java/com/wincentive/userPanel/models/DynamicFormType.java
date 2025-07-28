@@ -9,24 +9,17 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class DynamicFormType {
-
+public class DynamicFormType extends BaseEntity{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long autoId;
-
     private String type;
-
     @Column(length = 100, nullable = false)
     private String formName;
-
     private Integer sequence;
-
     private Integer status;
-
     @Column(columnDefinition = "TEXT")
     private String descriptions;
-
     @Column(length = 50)
     private String userType;
 }

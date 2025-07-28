@@ -10,6 +10,8 @@ import com.wincentive.userPanel.requestDTO.FormFieldDTO;
 import com.wincentive.userPanel.requestDTO.InstructionFormRequestDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import java.lang.reflect.Field;
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -28,18 +30,18 @@ public class FormDataService {
         for (InstructionFormRequestDTO form : formList) {
             for (FormFieldDTO field : form.getFields()) {
                 String formSaveType = field.getFormSaveType();
-                String label = field.getLabel().toLowerCase().trim();
+                String columnName = field.getSaveColumnName(); // Get dynamic column name
                 String value = String.valueOf(field.getFieldValue());
 
                 switch (formSaveType) {
                     case "1": // users_data
-                        mapToUsersData(userData, label, value);
+                        setFieldValueByColumnName(userData, columnName, value);
                         break;
                     case "2": // business_information
-                        mapToBusinessInfo(businessInfo, label, value);
+                        setFieldValueByColumnName(businessInfo, columnName, value);
                         break;
                     case "3": // user_kyc_documents
-                        mapToKycData(kycDocuments, label, value);
+                        setFieldValueByColumnName(kycDocuments, columnName, value);
                         break;
                     default:
                         break;
@@ -54,56 +56,29 @@ public class FormDataService {
         kycRepository.save(kycDocuments);
     }
 
-    private void mapToUsersData(UsersData user, String label, String value) {
-        switch (label) {
-            case "first name": user.setFirstName(value); break;
-            case "middle name": user.setMiddleName(value); break;
-            case "last name": user.setLastName(value); break;
-            case "email address": user.setEmail(value); break;
-            case "mobile number": user.setMobileNumber(value); break;
-            case "employee id": user.setEmployeeId(value); break;
-            case "territory": user.setTerritory(value); break;
-            case "profile picture": user.setProfilePicture(value); break;
-            case "status": user.setStatus(parseByte(value)); break;
-            case "user type": user.setUserType(parseByte(value)); break;
-            case "kyc status": user.setKycStatus(parseByte(value)); break;
-            case "is profile uploaded": user.setIsProfileUploaded(parseBoolean(value)); break;
-            case "register source": user.setRegisterSource(parseBoolean(value)); break;
-            case "register by": user.setRegisterBy(parseLong(value)); break;
-            case "is whatapp": user.setIsWhatApp(parseBoolean(value)); break;
-        }
-    }
+    private void setFieldValueByColumnName(Object targetObject, String columnName, String value) {
+        try {
+            Field field = Arrays.stream(targetObject.getClass().getDeclaredFields())
+                    .filter(f -> f.getName().equalsIgnoreCase(columnName))
+                    .findFirst()
+                    .orElse(null);
 
-    private void mapToBusinessInfo(BusinessInformation business, String label, String value) {
-        switch (label) {
-            case "shop name": business.setShopName(value); break;
-            case "ownership type": business.setOwnershipType(value); break;
-            case "address line1": business.setAddressLine1(value); break;
-            case "address line2": business.setAddressLine2(value); break;
-            case "pincode": business.setPincode(value); break;
-            case "state": business.setState(value); break;
-            case "city": business.setCity(value); break;
-            case "Zone": business.setZone(value);break;
-            case "address line 1": business.setAddressLine1(value); break;
-            case "address line 2": business.setAddressLine2(value); break;
-            case "pin code": business.setPincode(value); break;
-            case "distributor code": business.setDistributorCode(value); break;
-            case "distributor name": business.setDistributorName(value); break;
-            case "gst number": business.setGstNumber(value); break;
-            case "gst certificate": business.setGstCertificate(value); break;
-            case "shop image": business.setShopImage(value); break;
+            if (field != null) {
+                field.setAccessible(true);
+                Class<?> fieldType = field.getType();
 
-        }
-    }
-
-    private void mapToKycData(UserKycDocuments kyc, String label, String value) {
-        switch (label) {
-            case "aadhaar card number": kyc.setAadharCardNumber(value); break;
-            case "pan card number": kyc.setPanCardNumber(value); break;
-            case "upload the front side of your aadhaar card": kyc.setAadharFrontImage(value); break;
-            case "upload the back side of your aadhaar card": kyc.setAadharBackImage(value); break;
-            case "upload your pan card image": kyc.setPanCardImage(value); break;
-
+                if (fieldType == String.class) {
+                    field.set(targetObject, value);
+                } else if (fieldType == Byte.class || fieldType == byte.class) {
+                    field.set(targetObject, parseByte(value));
+                } else if (fieldType == Long.class || fieldType == long.class) {
+                    field.set(targetObject, parseLong(value));
+                } else if (fieldType == Boolean.class || fieldType == boolean.class) {
+                    field.set(targetObject, parseBoolean(value));
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to set field: " + columnName + " => " + e.getMessage());
         }
     }
 
@@ -122,10 +97,7 @@ public class FormDataService {
             return null;
         }
     }
-
     private Boolean parseBoolean(String value) {
         return "1".equals(value.trim()) || "true".equalsIgnoreCase(value.trim());
     }
-
-
 }

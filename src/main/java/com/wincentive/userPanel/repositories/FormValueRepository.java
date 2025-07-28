@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface FormValueRepository extends JpaRepository<DynamicFormValue, Long> {
-    // Custom query methods can be added here
+
 }

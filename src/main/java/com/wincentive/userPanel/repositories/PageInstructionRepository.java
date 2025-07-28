@@ -10,5 +10,4 @@ import org.springframework.stereotype.Repository;
 public interface PageInstructionRepository extends JpaRepository<PageInstruction, Long> {
     @Query("SELECT p.mainPageInstructions FROM PageInstruction p WHERE p.userType = :userType AND p.status = :status")
     String findMainPageInstructionsByUserTypeAndStatus(@Param("userType") String userType, @Param("status") Integer status);
-
 }

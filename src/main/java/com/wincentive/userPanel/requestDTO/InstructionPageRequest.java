@@ -1,5 +1,6 @@
 package com.wincentive.userPanel.requestDTO;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -7,13 +8,8 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class InstructionPageRequest {
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class InstructionPageRequest extends CommonRequest {
     private String userType;
     private String status;
-    private String adminCode;
-    private String device;
-    private String deviceId;
-    private String adminID;
-    private String clientId;
 }
-

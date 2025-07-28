@@ -60,6 +60,7 @@ public class InstructionFormService {
                         .sequence(field.getSequence() != null ? field.getSequence() : 0)
                         .typeId(field.getTypeId())
                         .fieldValue(Optional.ofNullable(field.getFieldValue()).orElse(""))
+                        .saveColumnName(Optional.ofNullable(field.getSaveColumnName()).orElse(""))
                         .build();
             }).toList();
             FormTypeResponse response = FormTypeResponse.builder()

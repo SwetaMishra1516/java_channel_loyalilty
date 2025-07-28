@@ -23,4 +23,5 @@ public class FormFieldDTO {
     private Object fieldValue;
     private String heading;
     private Boolean isEdit;
+    private String saveColumnName;
 }

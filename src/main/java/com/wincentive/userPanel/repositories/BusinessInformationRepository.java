@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface BusinessInformationRepository extends JpaRepository<BusinessInformation, Integer> {
-    // Custom query methods if needed
+
 }

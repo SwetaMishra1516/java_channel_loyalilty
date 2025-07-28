@@ -10,31 +10,18 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class UserOtp {
-
+public class UserOtp extends BaseEntity{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long autoId;
-
     private Long userId;
-
     private Integer adminId;
-
     private Integer otp;
-
     @Column(columnDefinition = "TINYINT")
     private Integer status;
-
-    private LocalDateTime createdDate;
-
-    private String createdBy;
-
     private String description;
-
     private LocalDateTime expiryDate;
-
     @Column(columnDefinition = "TINYINT")
     private Integer resend;
-
     private String mobileNumber;
 }
