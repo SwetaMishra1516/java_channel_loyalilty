@@ -38,7 +38,7 @@ public class UsersData extends BaseEntity{
     @Column(name = "profilePicture", columnDefinition = "TEXT")
     private String profilePicture;
     @Column(name = "status")
-    private Byte status;
+    private Integer status;
     @Column(name = "userType")
     private Byte userType;
     @Column(name = "kycStatus")

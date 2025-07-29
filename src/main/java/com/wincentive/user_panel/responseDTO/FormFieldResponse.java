@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
 import java.util.Map;
 
 @Data
@@ -16,7 +18,9 @@ public class FormFieldResponse {
     private String type;
     private Integer typeId;
     private String placeHolder;
-    private String options;
+//    private String options;
+//    private Map<String, Object> options;
+private List<Map<String, Object>> options;
     private Integer status;
     private String formShowType;
     private String formSaveType;

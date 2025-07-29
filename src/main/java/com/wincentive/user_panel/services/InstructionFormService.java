@@ -47,7 +47,7 @@ public class InstructionFormService {
                         .label(Optional.ofNullable(field.getLabel()).orElse(""))
                         .type(Optional.ofNullable(field.getType()).orElse(""))
                         .placeHolder(Optional.ofNullable(field.getPlaceHolder()).orElse(""))
-                        .options(Optional.ofNullable(field.getOptions()).orElse(""))
+                        .options(parseOptions(field.getOptions()))
                         .status(field.getStatus() != null ? field.getStatus() : 0)
                         .formShowType(Optional.ofNullable(field.getFormShowType()).orElse(""))
                         .formSaveType(Optional.ofNullable(field.getFormSaveType()).orElse(""))
@@ -73,6 +73,14 @@ public class InstructionFormService {
             responseList.add(response);
         }
         return responseList;
+    }
+
+    private List<Map<String, Object>> parseOptions(String optionsJson) {
+        try {
+            return objectMapper.readValue(optionsJson, List.class);
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }
     }
 
 }

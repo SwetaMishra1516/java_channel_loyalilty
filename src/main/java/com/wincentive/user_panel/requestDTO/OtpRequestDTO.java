@@ -11,8 +11,6 @@ public class OtpRequestDTO extends CommonRequest {
     private String sendOtp;
     private String verifyOtp;
     private String call;
-    private String sms;
-    private String userId;
     private String mobileNumber;
     private String email;
 }

@@ -1,0 +1,12 @@
+package com.wincentive.user_panel.requestDTO;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class AdminActionRequest extends CommonRequest {
+    private Integer userType;
+}
