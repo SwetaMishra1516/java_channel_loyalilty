@@ -1,0 +1,23 @@
+package com.wincentive.user_panel.read_repo;
+
+import com.wincentive.user_panel.models.UsersData;
+import com.wincentive.user_panel.responseDTO.DealerSearchResponse;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+
+@Repository
+public interface UsersDataRepository extends JpaRepository<UsersData, Long> {
+    @Query(value = "SELECT b.distributorCode AS distributorCode, " +
+            "u.mobileNumber AS mobileNumber, " +
+            "b.shopName AS shopName " +
+            "FROM users_data u " +
+            "JOIN business_information b ON b.userId = u.autoId " +
+            "WHERE b.distributorCode LIKE %:query% " +
+            "   OR u.firstName LIKE %:query% " +
+            "   OR b.shopName LIKE %:query%",
+            nativeQuery = true)
+    List<DealerSearchResponse> searchDealers(@Param("query") String query);
+}
