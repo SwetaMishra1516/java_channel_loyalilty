@@ -9,4 +9,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AdminActionRequest extends CommonRequest {
     private Integer userType;
+    private String fromDate;
+    private String toDate;
+    private String search;
 }
