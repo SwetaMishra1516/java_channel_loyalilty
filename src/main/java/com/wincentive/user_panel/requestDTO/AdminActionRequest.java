@@ -12,4 +12,5 @@ public class AdminActionRequest extends CommonRequest {
     private String fromDate;
     private String toDate;
     private String search;
+    private Integer userStatus;
 }

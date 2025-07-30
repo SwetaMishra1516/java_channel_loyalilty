@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -95,18 +96,98 @@ public class UserDetailsService {
     }
 
     public ResponseEntity<BaseApiResponse> updateUserStatus(UpdateUserStatusRequest request) {
-        Optional<UsersData> optionalUser = usersDataRepository.findById(request.getUniqueId());
+        List<Long> userIds = request.getUniqueIds();
 
-        if (optionalUser.isPresent()) {
-            UsersData user = optionalUser.get();
-            user.setStatus(request.getStatus());
-            user.setUpdatedDate(new Date());
-            user.setUpdatedBy(request.getAdminID());
-            usersDataRepository.save(user);
-            return ResponseEntity.ok(new BaseApiResponse(AppConstants.STATUS_OK, AppConstants.SUCCESS, AppConstants.UPDATED, null));
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new BaseApiResponse(AppConstants.STATUS_BAD, AppConstants.FAILURE, AppConstants.USER_NOT_FOUND + request.getUniqueId(), null));
+        if (userIds == null || userIds.isEmpty()) {
+            return ResponseEntity.badRequest().body(new BaseApiResponse(
+                    AppConstants.STATUS_BAD,
+                    AppConstants.FAILURE,
+                    "No uniqueIds provided",
+                    null
+            ));
         }
+
+        // ✅ Step 1: Send OTP → Just return message
+        if (request.getSendOtp() == 1) {
+            if (!"7009561961".equals(request.getMobileNumber())) {
+                return ResponseEntity.badRequest().body(new BaseApiResponse(
+                        AppConstants.STATUS_BAD,
+                        AppConstants.FAILURE,
+                        "OTP is only supported for static mobile number 7009561961",
+                        null
+                ));
+            }
+
+            return ResponseEntity.ok(new BaseApiResponse(
+                    AppConstants.STATUS_OK,
+                    AppConstants.SUCCESS,
+                    "Otp sent to your mobile number successfully",
+                    null
+            ));
+        }
+
+        // ✅ Step 2: Verify OTP and update status
+        if (request.getSendOtp() == 0) {
+            if (!"7009561961".equals(request.getMobileNumber())) {
+                return ResponseEntity.badRequest().body(new BaseApiResponse(
+                        AppConstants.STATUS_BAD,
+                        AppConstants.FAILURE,
+                        "OTP is only supported for static mobile number 7009561961",
+                        null
+                ));
+            }
+
+            if (!"123456".equals(request.getVerifyOtp())) {
+                return ResponseEntity.badRequest().body(new BaseApiResponse(
+                        AppConstants.STATUS_BAD,
+                        AppConstants.FAILURE,
+                        "Invalid OTP",
+                        null
+                ));
+            }
+
+            // ✅ OTP verified → Update status for all users
+            int updatedCount = 0;
+            for (Long id : userIds) {
+                Optional<UsersData> optionalUser = usersDataRepository.findById(id);
+
+                if (optionalUser.isPresent()) {
+                    UsersData user = optionalUser.get();
+                    if (user.getStatus() == null || !user.getStatus().equals(request.getStatus())) {
+                        user.setStatus(request.getStatus());
+                        user.setUpdatedDate(new Date());
+                        user.setUpdatedBy(request.getAdminID());
+                        usersDataRepository.save(user);
+                        updatedCount++;
+                    }
+                }
+            }
+
+            // ✅ Status Message
+            String statusMsg;
+            switch (request.getStatus()) {
+                case 0: statusMsg = "User form successfully pending"; break;
+                case 1: statusMsg = "User form successfully approved"; break;
+                case 2: statusMsg = "User form successfully rejected"; break;
+                case 3: statusMsg = "User form successfully blocked"; break;
+                default: statusMsg = "User form successfully updated"; break;
+            }
+
+            return ResponseEntity.ok(new BaseApiResponse(
+                    AppConstants.STATUS_OK,
+                    AppConstants.SUCCESS,
+                    statusMsg,
+                    null
+            ));
+        }
+
+        // ⚠ If neither sendOtp 1 nor 0
+        return ResponseEntity.badRequest().body(new BaseApiResponse(
+                AppConstants.STATUS_BAD,
+                AppConstants.FAILURE,
+                "Invalid request — sendOtp must be 0 or 1",
+                null
+        ));
     }
 
 }

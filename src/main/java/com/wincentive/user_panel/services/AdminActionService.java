@@ -33,6 +33,7 @@ public class AdminActionService {
             AdminActionRequest request = objectMapper.readValue(decryptedJson, AdminActionRequest.class);
 
             Integer userType = request.getUserType();
+            Integer userStatus = request.getUserStatus();
             String fromDateStr = request.getFromDate();
             String toDateStr = request.getToDate();
             String search = request.getSearch();
@@ -46,21 +47,29 @@ public class AdminActionService {
             List<UsersData> filteredUsers = allUsers.stream().filter(user -> {
                 boolean match = true;
 
+                // Date filter
                 if (fromDate != null && toDate != null) {
                     Date createdDate = user.getCreatedDate();
                     LocalDate created = (createdDate != null) ? createdDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
                     match = created != null && !created.isBefore(fromDate) && !created.isAfter(toDate);
                 }
 
+                // Search filter
                 if (search != null && !search.isEmpty()) {
                     match = match && user.getFirstName() != null &&
                             user.getFirstName().toLowerCase().contains(search.toLowerCase());
                 }
 
+                // User status filter
+                if (userStatus != null) {
+                    match = match && userStatus.equals(user.getStatus());
+                }
+
                 return match;
             }).toList();
 
-            Map<Integer, List<UsersData>> groupedByStatus = filteredUsers.stream().collect(Collectors.groupingBy(UsersData::getStatus));
+            Map<Integer, List<UsersData>> groupedByStatus = filteredUsers.stream()
+                    .collect(Collectors.groupingBy(UsersData::getStatus));
 
             List<AdminActionResponseDTO> groupedResponseList = new ArrayList<>();
             for (Map.Entry<Integer, List<UsersData>> entry : groupedByStatus.entrySet()) {
@@ -73,6 +82,7 @@ public class AdminActionService {
                     dto.setMobileNumber(user.getMobileNumber());
                     dto.setUniqueId(user.getAutoId());
                     dto.setRegistrationDate(user.getCreatedDate());
+
                     Optional<BusinessInformation> businessOpt = businessInformationRepository.findByUserId(user.getAutoId());
                     if (businessOpt.isPresent()) {
                         BusinessInformation business = businessOpt.get();
@@ -88,15 +98,29 @@ public class AdminActionService {
                     }
                     userDTOs.add(dto);
                 }
+
                 AdminActionResponseDTO responseDTO = new AdminActionResponseDTO();
                 responseDTO.setStatus(status);
                 responseDTO.setTotalCount(userDTOs.size());
                 responseDTO.setData(userDTOs);
                 groupedResponseList.add(responseDTO);
             }
-            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(groupedResponseList).build());
+
+            return ResponseEntity.ok(BaseApiResponse.builder()
+                    .status(AppConstants.STATUS_OK)
+                    .success(AppConstants.SUCCESS)
+                    .message("Successfully Fetched")
+                    .data(groupedResponseList)
+                    .build());
+
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message("Exception: " + e.getMessage()).data(null).build());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder()
+                    .status(AppConstants.STATUS_ERROR)
+                    .success(AppConstants.FAILURE)
+                    .message("Exception: " + e.getMessage())
+                    .data(null)
+                    .build());
         }
     }
+
 }
