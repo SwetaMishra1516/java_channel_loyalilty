@@ -5,7 +5,7 @@ import com.wincentive.user_panel.models.UserKycDocuments;
 import com.wincentive.user_panel.models.UsersData;
 import com.wincentive.user_panel.write_repo.BusinessInformationRepository;
 import com.wincentive.user_panel.write_repo.UserKycDocumentsRepository;
-import com.wincentive.user_panel.read_repo.UsersDataRepository;
+import com.wincentive.user_panel.write_repo.UsersDataRepository;
 import com.wincentive.user_panel.requestDTO.FormFieldDTO;
 import com.wincentive.user_panel.requestDTO.InstructionFormRequestDTO;
 import lombok.RequiredArgsConstructor;

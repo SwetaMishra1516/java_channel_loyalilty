@@ -14,6 +14,7 @@ public class UpdateUserStatusRequest extends CommonRequest{
     private Integer sendOtp;
     private String verifyOtp;
     private String mobileNumber;
+    private String rejectReason;
     private String adminCode;
     private String device;
     private String deviceId;

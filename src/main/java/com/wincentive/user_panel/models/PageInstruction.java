@@ -15,7 +15,6 @@ public class PageInstruction extends BaseEntity{
     private Long autoId;
     @Column(columnDefinition = "TEXT")
     private String mainPageInstructions;
-    @Column(name = "userType")
     private String userType;
     @Column(columnDefinition = "TINYINT")
     private Integer status;

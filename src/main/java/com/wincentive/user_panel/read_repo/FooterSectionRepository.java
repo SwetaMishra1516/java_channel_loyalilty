@@ -7,5 +7,5 @@ import java.util.List;
 
 @Repository
 public interface FooterSectionRepository extends JpaRepository<FooterSection, Long> {
-    List<FooterSection> findByStatus(Integer status); // status = 1 (active)
+    List<FooterSection> findByStatus(Integer status);
 }

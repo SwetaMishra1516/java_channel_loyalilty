@@ -37,6 +37,18 @@ public class AppConstants {
     public static final String WENT_WRONG = "Something went wrong";
     public static final String UPDATED = "User status updated successfully";
     public static final String USER_NOT_FOUND = "User not found with ID: ";
+    public static final String APPROVED = "User approved successfully";
+    public static final String PENDING = "User pending successfully";
+    public static final String REJECTED = "User rejected successfully";
+    public static final String BLOCKED = "User blocked successfully";
+    public static final String INVALID_OTP = "Invalid request — sendOtp must be 0 or 1";
+    public static final String NO_VALID = "No uniqueIds provided";
+    public static final String STATIC_OTP = "OTP is only supported for static mobile number 7009561961";
+    public static final String OTP_SENT = "Otp sent to your mobile number successfully";
+    public static final String NOT_OTP = "Invalid OTP";
+    public static final String NO_DATA_FOUND = "No instruction found";
+    public static final String EMAIL_SUBJECT = "Registration Verification Code for WinCentive";
+    public static final String CHECKSUM = "checksum";
 
     public static final String STATUS_OK = "200";
     public static final String STATUS_BAD = "400";
@@ -44,10 +56,6 @@ public class AppConstants {
 
     public static final int SUCCESS = 1;
     public static final int FAILURE = 0;
-
-    public static final String NO_DATA_FOUND = "No instruction found";
-    public static final String EMAIL_SUBJECT = "Registration Verification Code for WinCentive";
-    public static final String CHECKSUM = "checksum";
 
     private AppConstants() {
 

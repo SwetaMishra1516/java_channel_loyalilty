@@ -9,7 +9,6 @@ import lombok.Data;
 public class FooterItem extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "autoId")
     private Long autoId;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sectionId", referencedColumnName = "autoId")
@@ -20,7 +19,6 @@ public class FooterItem extends BaseEntity {
     private String itemType;
     @Column(name = "itemValue", columnDefinition = "TEXT")
     private String itemValue;
-    @Column(name = "displayOrder")
     private Integer displayOrder;
     @Column(name = "status", columnDefinition = "TINYINT COMMENT '0: Inactive, 1: active'")
     private Integer status;

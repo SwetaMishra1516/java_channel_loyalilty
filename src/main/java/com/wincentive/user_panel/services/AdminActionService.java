@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.models.BusinessInformation;
 import com.wincentive.user_panel.models.UsersData;
-import com.wincentive.user_panel.read_repo.UsersDataRepository;
+import com.wincentive.user_panel.write_repo.UsersDataRepository;
 import com.wincentive.user_panel.requestDTO.AdminActionRequest;
 import com.wincentive.user_panel.responseDTO.AdminActionResponseDTO;
 import com.wincentive.user_panel.responseDTO.BaseApiResponse;
@@ -46,30 +46,22 @@ public class AdminActionService {
 
             List<UsersData> filteredUsers = allUsers.stream().filter(user -> {
                 boolean match = true;
-
-                // Date filter
                 if (fromDate != null && toDate != null) {
                     Date createdDate = user.getCreatedDate();
                     LocalDate created = (createdDate != null) ? createdDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
                     match = created != null && !created.isBefore(fromDate) && !created.isAfter(toDate);
                 }
-
-                // Search filter
                 if (search != null && !search.isEmpty()) {
                     match = match && user.getFirstName() != null &&
                             user.getFirstName().toLowerCase().contains(search.toLowerCase());
                 }
-
-                // User status filter
                 if (userStatus != null) {
                     match = match && userStatus.equals(user.getStatus());
                 }
-
                 return match;
             }).toList();
 
-            Map<Integer, List<UsersData>> groupedByStatus = filteredUsers.stream()
-                    .collect(Collectors.groupingBy(UsersData::getStatus));
+            Map<Integer, List<UsersData>> groupedByStatus = filteredUsers.stream().collect(Collectors.groupingBy(UsersData::getStatus));
 
             List<AdminActionResponseDTO> groupedResponseList = new ArrayList<>();
             for (Map.Entry<Integer, List<UsersData>> entry : groupedByStatus.entrySet()) {
@@ -77,21 +69,25 @@ public class AdminActionService {
                 List<UserDTO> userDTOs = new ArrayList<>();
                 for (UsersData user : entry.getValue()) {
                     UserDTO dto = new UserDTO();
-                    dto.setFirstName(user.getFirstName());
-                    dto.setLastName(user.getLastName());
-                    dto.setMobileNumber(user.getMobileNumber());
+                    dto.setFirstName(user.getFirstName() != null ? user.getFirstName() : " ");
+                    dto.setLastName(user.getLastName() != null ? user.getLastName() : " ");
+                    dto.setMobileNumber(user.getMobileNumber() != null ? user.getMobileNumber() : " ");
                     dto.setUniqueId(user.getAutoId());
                     dto.setRegistrationDate(user.getCreatedDate());
+                    dto.setApprovedDate(user.getApprovedDate());
+                    dto.setApprovedBy(user.getApprovedBy() != null ? user.getApprovedBy() : " ");
+                    dto.setRejectionDate(user.getRejectionDate());
+                    dto.setRejectedBy(user.getRejectedBy() != null ? user.getRejectedBy() : " ");
 
                     Optional<BusinessInformation> businessOpt = businessInformationRepository.findByUserId(user.getAutoId());
                     if (businessOpt.isPresent()) {
                         BusinessInformation business = businessOpt.get();
-                        dto.setShopName(business.getShopName());
-                        dto.setState(business.getState());
-                        dto.setOwnershipType(business.getOwnershipType());
-                        dto.setDistributorCode(business.getDistributorCode());
+                        dto.setFirmName(business.getShopName()  != null ? business.getShopName() : " ");
+                        dto.setState(business.getState()  != null ? business.getState() : " ");
+                        dto.setOwnershipType(business.getOwnershipType()  != null ? business.getOwnershipType() : " ");
+                        dto.setDistributorCode(business.getDistributorCode()  != null ? business.getDistributorCode() : " ");
                     } else {
-                        dto.setShopName(null);
+                        dto.setFirmName(null);
                         dto.setState(null);
                         dto.setOwnershipType(null);
                         dto.setDistributorCode(null);
@@ -105,21 +101,9 @@ public class AdminActionService {
                 responseDTO.setData(userDTOs);
                 groupedResponseList.add(responseDTO);
             }
-
-            return ResponseEntity.ok(BaseApiResponse.builder()
-                    .status(AppConstants.STATUS_OK)
-                    .success(AppConstants.SUCCESS)
-                    .message("Successfully Fetched")
-                    .data(groupedResponseList)
-                    .build());
-
+            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(groupedResponseList).build());
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder()
-                    .status(AppConstants.STATUS_ERROR)
-                    .success(AppConstants.FAILURE)
-                    .message("Exception: " + e.getMessage())
-                    .data(null)
-                    .build());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.EXCEPTIONS + e.getMessage()).data(null).build());
         }
     }
 

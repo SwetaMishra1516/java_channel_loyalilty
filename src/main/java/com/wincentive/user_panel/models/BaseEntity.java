@@ -16,15 +16,10 @@ public class BaseEntity {
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "createdDate", updatable = false)
     private Date createdDate;
-
     @UpdateTimestamp
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "updatedDate")
     private Date updatedDate;
-
     @Column(name = "createdBy", updatable = false)
     private String createdBy;
-
-    @Column(name = "updatedBy")
     private String updatedBy;
 }

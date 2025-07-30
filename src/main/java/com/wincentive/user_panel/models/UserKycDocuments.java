@@ -13,13 +13,9 @@ import lombok.AllArgsConstructor;
 public class UserKycDocuments extends BaseEntity{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "autoId")
     private Integer autoId;
-    @Column(name = "userId")
     private Long userId;
-    @Column(name = "aadharCardNumber")
     private String aadharCardNumber;
-    @Column(name = "panCardNumber")
     private String panCardNumber;
     @Column(name = "aadharFrontImage", columnDefinition = "TEXT")
     private String aadharFrontImage;

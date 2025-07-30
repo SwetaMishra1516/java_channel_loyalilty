@@ -5,7 +5,7 @@ import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.models.BusinessInformation;
 import com.wincentive.user_panel.models.UserKycDocuments;
 import com.wincentive.user_panel.models.UsersData;
-import com.wincentive.user_panel.read_repo.UsersDataRepository;
+import com.wincentive.user_panel.write_repo.UsersDataRepository;
 import com.wincentive.user_panel.requestDTO.GetUserDetailsRequest;
 import com.wincentive.user_panel.requestDTO.UpdateUserStatusRequest;
 import com.wincentive.user_panel.responseDTO.*;
@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -62,7 +63,7 @@ public class UserDetailsService {
                         .ownershipType(businessInfo.getOwnershipType())
                         .addressLine1(businessInfo.getAddressLine1())
                         .addressLine2(businessInfo.getAddressLine2())
-                        .pinCode(businessInfo.getPincode())
+                        .pinCode(businessInfo.getPinCode())
                         .state(businessInfo.getState())
                         .city(businessInfo.getCity())
                         .gstNumber(businessInfo.getGstNumber())
@@ -87,7 +88,6 @@ public class UserDetailsService {
                         .panCardImage(kycDocs.getPanCardImage())
                         .build();
             }
-
             GetUserDetailsResponse response = GetUserDetailsResponse.builder().user(userDto).businessInformation(businessDto).userKycDocuments(kycDto).build();
             return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(response).build());
         } catch (Exception e) {
@@ -99,54 +99,21 @@ public class UserDetailsService {
         List<Long> userIds = request.getUniqueIds();
 
         if (userIds == null || userIds.isEmpty()) {
-            return ResponseEntity.badRequest().body(new BaseApiResponse(
-                    AppConstants.STATUS_BAD,
-                    AppConstants.FAILURE,
-                    "No uniqueIds provided",
-                    null
-            ));
+            return ResponseEntity.badRequest().body(new BaseApiResponse(AppConstants.STATUS_BAD, AppConstants.FAILURE, AppConstants.NO_VALID, null));
         }
-
-        // ✅ Step 1: Send OTP → Just return message
         if (request.getSendOtp() == 1) {
             if (!"7009561961".equals(request.getMobileNumber())) {
-                return ResponseEntity.badRequest().body(new BaseApiResponse(
-                        AppConstants.STATUS_BAD,
-                        AppConstants.FAILURE,
-                        "OTP is only supported for static mobile number 7009561961",
-                        null
-                ));
+                return ResponseEntity.badRequest().body(new BaseApiResponse(AppConstants.STATUS_BAD, AppConstants.FAILURE, AppConstants.STATIC_OTP, null));
             }
-
-            return ResponseEntity.ok(new BaseApiResponse(
-                    AppConstants.STATUS_OK,
-                    AppConstants.SUCCESS,
-                    "Otp sent to your mobile number successfully",
-                    null
-            ));
+            return ResponseEntity.ok(new BaseApiResponse(AppConstants.STATUS_OK, AppConstants.SUCCESS, AppConstants.OTP_SENT, null));
         }
-
-        // ✅ Step 2: Verify OTP and update status
         if (request.getSendOtp() == 0) {
             if (!"7009561961".equals(request.getMobileNumber())) {
-                return ResponseEntity.badRequest().body(new BaseApiResponse(
-                        AppConstants.STATUS_BAD,
-                        AppConstants.FAILURE,
-                        "OTP is only supported for static mobile number 7009561961",
-                        null
-                ));
+                return ResponseEntity.badRequest().body(new BaseApiResponse(AppConstants.STATUS_BAD, AppConstants.FAILURE, AppConstants.STATIC_OTP, null));
             }
-
             if (!"123456".equals(request.getVerifyOtp())) {
-                return ResponseEntity.badRequest().body(new BaseApiResponse(
-                        AppConstants.STATUS_BAD,
-                        AppConstants.FAILURE,
-                        "Invalid OTP",
-                        null
-                ));
+                return ResponseEntity.badRequest().body(new BaseApiResponse(AppConstants.STATUS_BAD, AppConstants.FAILURE, AppConstants.NOT_OTP, null));
             }
-
-            // ✅ OTP verified → Update status for all users
             int updatedCount = 0;
             for (Long id : userIds) {
                 Optional<UsersData> optionalUser = usersDataRepository.findById(id);
@@ -157,37 +124,41 @@ public class UserDetailsService {
                         user.setStatus(request.getStatus());
                         user.setUpdatedDate(new Date());
                         user.setUpdatedBy(request.getAdminID());
+                        if (request.getStatus() == 2 && request.getRejectReason() != null) {
+                            user.setRejectReason(request.getRejectReason());
+                            user.setRejectionDate(new Date());
+                            user.setRejectedBy("Rudra");
+                        } else {
+                            user.setRejectReason(null);
+                            user.setRejectionDate(null);
+                            user.setRejectedBy(null);
+                        }
+                        if (request.getStatus() == 1) {
+                            user.setApprovedDate(new Date());
+                            user.setApprovedBy("Rudra");
+                        } else {
+                            user.setApprovedDate(null);
+                            user.setApprovedBy(null);
+                        }
+
                         usersDataRepository.save(user);
                         updatedCount++;
                     }
+
                 }
             }
-
-            // ✅ Status Message
             String statusMsg;
             switch (request.getStatus()) {
-                case 0: statusMsg = "User form successfully pending"; break;
-                case 1: statusMsg = "User form successfully approved"; break;
-                case 2: statusMsg = "User form successfully rejected"; break;
-                case 3: statusMsg = "User form successfully blocked"; break;
-                default: statusMsg = "User form successfully updated"; break;
+                case 0: statusMsg = AppConstants.PENDING; break;
+                case 1: statusMsg = AppConstants.APPROVED; break;
+                case 2: statusMsg = AppConstants.REJECTED; break;
+                case 3: statusMsg = AppConstants.BLOCKED; break;
+                default: statusMsg = AppConstants.UPDATED; break;
             }
 
-            return ResponseEntity.ok(new BaseApiResponse(
-                    AppConstants.STATUS_OK,
-                    AppConstants.SUCCESS,
-                    statusMsg,
-                    null
-            ));
+            return ResponseEntity.ok(new BaseApiResponse(AppConstants.STATUS_OK, AppConstants.SUCCESS, statusMsg, null));
         }
-
-        // ⚠ If neither sendOtp 1 nor 0
-        return ResponseEntity.badRequest().body(new BaseApiResponse(
-                AppConstants.STATUS_BAD,
-                AppConstants.FAILURE,
-                "Invalid request — sendOtp must be 0 or 1",
-                null
-        ));
+        return ResponseEntity.badRequest().body(new BaseApiResponse(AppConstants.STATUS_BAD, AppConstants.FAILURE, AppConstants.INVALID_OTP, null));
     }
 
 }

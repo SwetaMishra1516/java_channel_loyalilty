@@ -1,4 +1,4 @@
-package com.wincentive.user_panel.read_repo;
+package com.wincentive.user_panel.write_repo;
 
 import com.wincentive.user_panel.models.UsersData;
 import com.wincentive.user_panel.responseDTO.DealerSearchResponse;
