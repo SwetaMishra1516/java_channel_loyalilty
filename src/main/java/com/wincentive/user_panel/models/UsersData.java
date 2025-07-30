@@ -51,4 +51,6 @@ public class UsersData extends BaseEntity{
     private Long registerBy;
     @Column(name = "isWhatApp")
     private Boolean isWhatApp;
+    @Column(name= "rejectReason")
+    private String rejectReason;
 }

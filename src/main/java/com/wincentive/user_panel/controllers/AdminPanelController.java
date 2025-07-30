@@ -1,9 +1,12 @@
 package com.wincentive.user_panel.controllers;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.user_panel.configurations.EncryptDecrypt;
 import com.wincentive.user_panel.constants.AppConstants;
+import com.wincentive.user_panel.requestDTO.UpdateUserStatusRequest;
 import com.wincentive.user_panel.responseDTO.BaseApiResponse;
 import com.wincentive.user_panel.services.AdminActionService;
+import com.wincentive.user_panel.services.UserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,21 +21,41 @@ public class AdminPanelController {
 
     private final EncryptDecrypt encryptDecrypt;
     private final AdminActionService adminActionService;
+    private final UserDetailsService userDetailsService;
 
-    @PostMapping("/handlingAdminAction")
+    @PostMapping(AppConstants.HANDLE_ADMIN_ACTIONS)
     public ResponseEntity<BaseApiResponse> handlingAdminAction(@RequestBody Map<String, Object> body) {
         try {
             String checksum = body.get(AppConstants.CHECKSUM).toString();
             String decryptedJson = encryptDecrypt.decryptText(checksum);
             return adminActionService.handleAdminAction(decryptedJson);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder()
-                    .status(AppConstants.STATUS_ERROR)
-                    .success(AppConstants.FAILURE)
-                    .message("Exception: " + e.getMessage())
-                    .data(null)
-                    .build());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message("Exception: " + e.getMessage()).data(null).build());
         }
     }
 
+    @PostMapping(AppConstants.GET_USER_DETAILS)
+    public ResponseEntity<BaseApiResponse> getUserDetails(@RequestBody Map<String, Object> body) {
+        try {
+            String checksum = body.get(AppConstants.CHECKSUM).toString();
+            String decryptedJson = encryptDecrypt.decryptText(checksum);
+            return userDetailsService.getUserDetails(decryptedJson);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message("Exception: " + e.getMessage()).data(null).build()
+            );
+        }
+    }
+
+    @PostMapping(AppConstants.UPDATE_USER_DETAILS)
+    public ResponseEntity<BaseApiResponse> updateUserStatus(@RequestBody Map<String, Object> body) {
+        try {
+            String checksum = body.get("checksum").toString();
+            String decryptedJson = encryptDecrypt.decryptText(checksum);
+            ObjectMapper mapper = new ObjectMapper();
+            UpdateUserStatusRequest request = mapper.readValue(decryptedJson, UpdateUserStatusRequest.class);
+            return userDetailsService.updateUserStatus(request);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseApiResponse(AppConstants.STATUS_ERROR, AppConstants.FAILURE, AppConstants.WENT_WRONG, null));
+        }
+    }
 }

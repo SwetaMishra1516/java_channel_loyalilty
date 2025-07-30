@@ -12,6 +12,9 @@ public class AppConstants {
     public static final String GET_FOOTER = "/getFooter";
     public static final String FILE_UPLOAD = "/fileUpload";
     public static final String GET_PIN_CODE = "/getLocationFromPinCode";
+    public static final String HANDLE_ADMIN_ACTIONS = "/handlingAdminAction";
+    public static final String GET_USER_DETAILS = "/getUserDetails";
+    public static final String UPDATE_USER_DETAILS = "/updateUserStatus";
 
     public static final String SUCCESS_MESSAGE = "Successfully Fetched";
     public static final String OTP_SUCCESS = "OTP sent successfully";
@@ -31,6 +34,9 @@ public class AppConstants {
     public static final String NO_PIN_CODE = "No PostOffice data found for given pinCode";
     public static final String FETCH_LOCATION = "Fetched location successfully";
     public static final String EXCEPTIONS = "Exception: ";
+    public static final String WENT_WRONG = "Something went wrong";
+    public static final String UPDATED = "User status updated successfully";
+    public static final String USER_NOT_FOUND = "User not found with ID: ";
 
     public static final String STATUS_OK = "200";
     public static final String STATUS_BAD = "400";

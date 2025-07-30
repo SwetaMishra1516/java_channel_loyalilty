@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface UserKycDocumentsRepository extends JpaRepository<UserKycDocuments, Integer> {
-
+    UserKycDocuments findTopByUserId(Long userId);
 }

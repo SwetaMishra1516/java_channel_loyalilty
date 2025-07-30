@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface BusinessInformationRepository extends JpaRepository<BusinessInformation, Integer> {
     Optional<BusinessInformation> findByUserId(Long userId);
+    BusinessInformation findTopByUserId(Long userId);
 }
