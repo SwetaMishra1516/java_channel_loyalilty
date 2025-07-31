@@ -2,6 +2,7 @@ package com.wincentive.user_panel.requestDTO;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
+import java.util.List;
 import java.util.Map;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -12,7 +13,7 @@ public class FormFieldDTO {
     private String type;
     private Long typeId;
     private String placeHolder;
-    private String options;
+    private List<OptionDTO> options;
     private int status;
     private String formShowType;
     private String formSaveType;
