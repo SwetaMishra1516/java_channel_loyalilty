@@ -1,0 +1,89 @@
+package com.wincentive.user_panel.services;
+
+import com.wincentive.user_panel.requestDTO.FormFieldDTO;
+import com.wincentive.user_panel.requestDTO.InstructionFormRequestDTO;
+import org.springframework.stereotype.Service;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+@Service
+public class DynamicFormValidator {
+
+    public List<String> validateDynamicFields(List<InstructionFormRequestDTO> formList) {
+        List<String> errors = new ArrayList<>();
+
+        for (InstructionFormRequestDTO form : formList) {
+            for (FormFieldDTO field : form.getFields()) {
+                Map<String, Object> rules = field.getValidationRules();
+                Object value = field.getFieldValue();
+                String label = field.getLabel();
+
+                if (rules != null) {
+
+                    Map<String, Object> required = (Map<String, Object>) rules.get("required");
+                    if (required != null && Boolean.TRUE.equals(required.get("value"))) {
+                        if (value == null || value.toString().trim().isEmpty()) {
+                            errors.add(label + ": " + required.getOrDefault("message", label + " is required."));
+                            continue;
+                        }
+                    }
+
+                    if (value != null && !value.toString().trim().isEmpty()) {
+                        String stringValue = value.toString();
+
+                        Map<String, Object> pattern = (Map<String, Object>) rules.get("pattern");
+                        if (pattern != null && pattern.containsKey("value")) {
+                            String regex = pattern.get("value").toString();
+                            if (!Pattern.matches(regex, stringValue)) {
+                                errors.add(label + ": " + pattern.getOrDefault("message", "Invalid format."));
+                            }
+                        }
+
+                        Map<String, Object> maxLength = (Map<String, Object>) rules.get("maxLength");
+                        if (maxLength != null && maxLength.containsKey("value")) {
+                            int max = (int) maxLength.get("value");
+                            if (stringValue.length() > max) {
+                                errors.add(label + ": " + maxLength.getOrDefault("message", "Exceeds max length of " + max));
+                            }
+                        }
+
+                        Map<String, Object> minLength = (Map<String, Object>) rules.get("minLength");
+                        if (minLength != null && minLength.containsKey("value")) {
+                            int min = (int) minLength.get("value");
+                            if (stringValue.length() < min) {
+                                errors.add(label + ": " + minLength.getOrDefault("message", "Minimum " + min + " characters required"));
+                            }
+                        }
+
+                        Map<String, Object> minCharSearch = (Map<String, Object>) rules.get("minCharactersToSearch");
+                        if (minCharSearch != null && minCharSearch.containsKey("value")) {
+                            int min = (int) minCharSearch.get("value");
+                            if (stringValue.length() < min) {
+                                errors.add(label + ": " + minCharSearch.getOrDefault("message", "Enter at least " + min + " characters"));
+                            }
+                        }
+
+                        Map<String, Object> selectionRequired = (Map<String, Object>) rules.get("selectionRequired");
+                        if (selectionRequired != null && Boolean.TRUE.equals(selectionRequired.get("value"))) {
+                            if (stringValue.isEmpty()) {
+                                errors.add(label + ": " + selectionRequired.getOrDefault("message", "Selection required."));
+                            }
+                        }
+
+//                        Map<String, Object> optionsRule = (Map<String, Object>) rules.get("options");
+//                        if (optionsRule != null && optionsRule.containsKey("value")) {
+//                            List<String> allowed = (List<String>) optionsRule.get("value");
+//                            if (!allowed.contains(stringValue)) {
+//                                errors.add(label + ": " + optionsRule.getOrDefault("message", "Invalid option selected."));
+//                            }
+//                        }
+                    }
+                }
+            }
+        }
+
+        return errors;
+    }
+}

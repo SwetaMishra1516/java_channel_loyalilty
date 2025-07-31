@@ -58,15 +58,11 @@ public class FormDataService {
 
     private void setFieldValueByColumnName(Object targetObject, String columnName, String value) {
         try {
-            Field field = Arrays.stream(targetObject.getClass().getDeclaredFields())
-                    .filter(f -> f.getName().equalsIgnoreCase(columnName))
-                    .findFirst()
-                    .orElse(null);
+            Field field = Arrays.stream(targetObject.getClass().getDeclaredFields()).filter(f -> f.getName().equalsIgnoreCase(columnName)).findFirst().orElse(null);
 
             if (field != null) {
                 field.setAccessible(true);
                 Class<?> fieldType = field.getType();
-
                 if (fieldType == String.class) {
                     field.set(targetObject, value);
                 } else if (fieldType == Byte.class || fieldType == byte.class) {

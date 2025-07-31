@@ -28,6 +28,7 @@ public class RegistrationFormController {
     private final UserService userService;
     private final FooterService footerService;
     private final PinCodeService pincodeService;
+    private final DynamicFormValidator dynamicFormValidator;
 
     @PostMapping(AppConstants.GET_INSTRUCTIONS)
     public ResponseEntity<BaseApiResponse> getInstructions(@RequestBody Map<String, String> requestBody) {
@@ -84,6 +85,10 @@ public class RegistrationFormController {
             String decryptedJson = encryptDecrypt.decryptText(checksum);
             ObjectMapper mapper = new ObjectMapper();
             InstructionFormWrapperDTO wrapper = mapper.readValue(decryptedJson, InstructionFormWrapperDTO.class);
+            List<String> validationErrors = dynamicFormValidator.validateDynamicFields(wrapper.getData());
+            if (!validationErrors.isEmpty()) {
+                return ResponseEntity.badRequest().body(BaseApiResponse.builder().status(AppConstants.STATUS_BAD).success(AppConstants.FAILURE).message(AppConstants.VALIDATION_FAILED).data(validationErrors).build());
+            }
             formDataService.saveDynamicFormData(wrapper.getData());
             return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SAVE_SUCCESS).build());
         } catch (Exception e) {
