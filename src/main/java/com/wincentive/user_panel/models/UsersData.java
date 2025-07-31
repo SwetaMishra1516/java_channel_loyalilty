@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Table(name = "users_data")
@@ -33,7 +34,9 @@ public class UsersData extends BaseEntity{
     private Byte kycStatus;
     private Boolean isProfileUploaded;
     private Boolean registerSource;
-    private Long registerBy;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "registerBy", referencedColumnName = "autoId", foreignKey = @ForeignKey(name = "fk_registered_by"))
+    private UsersData registeredBy;
     private Boolean isWhatApp;
     private String rejectReason;
     @Temporal(TemporalType.TIMESTAMP)
@@ -42,4 +45,12 @@ public class UsersData extends BaseEntity{
     @Temporal(TemporalType.TIMESTAMP)
     private Date rejectionDate;
     private String rejectedBy;
+// change
+//    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+//    private List<BusinessInformation> businessInformationList;
+
+//    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+//    private List<BusinessInformation> businessInformationList;
+//
+
 }

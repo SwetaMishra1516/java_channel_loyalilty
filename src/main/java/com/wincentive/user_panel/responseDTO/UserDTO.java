@@ -11,7 +11,6 @@ import java.util.Date;
 @NoArgsConstructor
 public class UserDTO {
     private String firstName;
-    private String lastName;
     private String mobileNumber;
     private Long uniqueId;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")

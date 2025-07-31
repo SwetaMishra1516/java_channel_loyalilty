@@ -228,7 +228,7 @@ public class OtpService {
     public String generateAndSaveOtp(OtpRequestDTO request) {
         int otpInt = new Random().nextInt(900000) + 100000;
         String otp = String.valueOf(otpInt);
-        UserOtp userOtp = UserOtp.builder().otp(Integer.parseInt(otp)).status(1).description("OTP sent to user").expiryDate(LocalDateTime.now().plusMinutes(3)).resend(0).mobileNumber(request.getMobileNumber()).build();
+        UserOtp userOtp = UserOtp.builder().otp(Integer.parseInt(otp)).status(1).description(AppConstants.REGISTRATION_OTP).expiryDate(LocalDateTime.now().plusMinutes(3)).resend(0).mobileNumber(request.getMobileNumber()).build();
         userOtpRepository.save(userOtp);
         return otp;
     }

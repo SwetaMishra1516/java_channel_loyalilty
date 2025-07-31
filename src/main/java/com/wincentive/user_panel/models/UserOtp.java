@@ -14,7 +14,9 @@ public class UserOtp extends BaseEntity{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long autoId;
-    private Long userId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "userId", referencedColumnName = "autoId", foreignKey = @ForeignKey(name = "fk_userId"))
+    private UsersData userId;
     private Integer adminId;
     private Integer otp;
     @Column(columnDefinition = "TINYINT")

@@ -10,7 +10,9 @@ public class UserKycDocumentsDto {
     private Long userId;
     private String aadharCardNumber;
     private String panCardNumber;
+    private String kycAadharType;
     private String aadharFrontImage;
     private String aadharBackImage;
+    private String kycPanType;
     private String panCardImage;
 }

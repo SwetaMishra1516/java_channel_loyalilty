@@ -17,5 +17,10 @@ public class DynamicFormValue extends BaseEntity {
     private String fieldValues;
     private Integer formTypeId;
     private Integer formFieldId;
-    private Integer userId;
+    @Column(name = "userId", insertable = false, updatable = false)
+    private Long userId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "userId", referencedColumnName = "autoId", foreignKey = @ForeignKey(name = "fk_userId_for_Map_user"))
+    private UsersData user;
+
 }

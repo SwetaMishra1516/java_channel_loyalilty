@@ -28,6 +28,12 @@ public class FormDataService {
         UserKycDocuments kycDocuments = new UserKycDocuments();
 
         for (InstructionFormRequestDTO form : formList) {
+            // ✅✅✅ CHANGE 1: Outer-level field "userType" ko save karne ke liye ye line add ki gayi hai
+            if (form.getUserType() != null) {
+                setFieldValueByColumnName(userData, "userType", form.getUserType());
+                setFieldValueByColumnName(userData, "status" , "0");
+            }
+
             for (FormFieldDTO field : form.getFields()) {
                 String formSaveType = field.getFormSaveType();
                 String columnName = field.getSaveColumnName(); // Get dynamic column name

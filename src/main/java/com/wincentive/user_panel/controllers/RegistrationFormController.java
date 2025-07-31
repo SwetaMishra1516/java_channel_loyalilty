@@ -79,7 +79,7 @@ public class RegistrationFormController {
     }
 
     @PostMapping(AppConstants.SAVE_FORM_DATA)
-    public ResponseEntity<?> saveFormData(@RequestBody Map<String, Object> requestBody) {
+    public ResponseEntity<BaseApiResponse> saveFormData(@RequestBody Map<String, Object> requestBody) {
         try {
             String checksum = requestBody.get(AppConstants.CHECKSUM).toString();
             String decryptedJson = encryptDecrypt.decryptText(checksum);

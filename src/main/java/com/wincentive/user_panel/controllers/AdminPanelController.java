@@ -5,6 +5,7 @@ import com.wincentive.user_panel.configurations.EncryptDecrypt;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.requestDTO.UpdateUserStatusRequest;
 import com.wincentive.user_panel.responseDTO.BaseApiResponse;
+import com.wincentive.user_panel.responseDTO.BaseApiResponseAdminPanel;
 import com.wincentive.user_panel.services.AdminActionService;
 import com.wincentive.user_panel.services.UserDetailsService;
 import lombok.RequiredArgsConstructor;
@@ -24,13 +25,13 @@ public class AdminPanelController {
     private final UserDetailsService userDetailsService;
 
     @PostMapping(AppConstants.HANDLE_ADMIN_ACTIONS)
-    public ResponseEntity<BaseApiResponse> handlingAdminAction(@RequestBody Map<String, Object> body) {
+    public ResponseEntity<BaseApiResponseAdminPanel> handlingAdminAction(@RequestBody Map<String, Object> body) {
         try {
             String checksum = body.get(AppConstants.CHECKSUM).toString();
             String decryptedJson = encryptDecrypt.decryptText(checksum);
             return adminActionService.handleAdminAction(decryptedJson);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message("Exception: " + e.getMessage()).data(null).build());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponseAdminPanel.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message("Exception: " + e.getMessage()).data(null).build());
         }
     }
 

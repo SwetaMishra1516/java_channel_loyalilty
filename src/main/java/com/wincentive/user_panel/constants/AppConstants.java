@@ -50,6 +50,7 @@ public class AppConstants {
     public static final String EMAIL_SUBJECT = "Registration Verification Code for WinCentive";
     public static final String CHECKSUM = "checksum";
     public static final String VALIDATION_FAILED = "Validation failed";
+    public static final String REGISTRATION_OTP = "WinCentive App Registration Otp";
 
     public static final String STATUS_OK = "200";
     public static final String STATUS_BAD = "400";

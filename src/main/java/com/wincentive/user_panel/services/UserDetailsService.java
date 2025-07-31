@@ -38,20 +38,26 @@ public class UserDetailsService {
 
             Optional<UsersData> userOpt = usersDataRepository.findById(userId);
             if (!userOpt.isPresent()) {
-                return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_BAD).success(AppConstants.FAILURE).message(AppConstants.USER_NOT_FOUND).data(null).build());
+                return ResponseEntity.ok(BaseApiResponse.builder()
+                        .status(AppConstants.STATUS_BAD)
+                        .success(AppConstants.FAILURE)
+                        .message(AppConstants.USER_NOT_FOUND)
+                        .data(null)
+                        .build());
             }
 
             UsersData user = userOpt.get();
             BusinessInformation businessInfo = businessInformationRepository.findTopByUserId(userId);
             UserKycDocuments kycDocs = userKycDocumentsRepository.findTopByUserId(userId);
 
-            UserDto userDto = UserDto.builder()
+            PersonalDetailsResponseDto userDto = PersonalDetailsResponseDto.builder()
                     .autoId(user.getAutoId())
                     .firstName(user.getFirstName())
                     .middleName(user.getMiddleName())
                     .lastName(user.getLastName())
                     .email(user.getEmail())
                     .mobileNumber(user.getMobileNumber())
+                    .profilePicture(user.getProfilePicture())
                     .status(user.getStatus())
                     .build();
 
@@ -86,12 +92,39 @@ public class UserDetailsService {
                         .aadharFrontImage(kycDocs.getAadharFrontImage())
                         .aadharBackImage(kycDocs.getAadharBackImage())
                         .panCardImage(kycDocs.getPanCardImage())
+                        .kycAadharType("Aadhaar Card")
+                        .kycPanType("PAN")
                         .build();
             }
-            GetUserDetailsResponse response = GetUserDetailsResponse.builder().user(userDto).businessInformation(businessDto).userKycDocuments(kycDto).build();
-            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(response).build());
+
+            RequestHistoryDto requestHistoryDto = RequestHistoryDto.builder()
+                    .dateOfRequest(user.getCreatedDate())
+                    .dateOfApproval(user.getApprovedDate())
+                    .approvedBy(user.getApprovedBy())
+                    .build();
+
+            GetUserDetailsResponse response = GetUserDetailsResponse.builder()
+                    .personalDetails(userDto)
+                    .shopInformation(businessDto)
+                    .kycDetails(kycDto)
+                    .requestHistory(requestHistoryDto)
+                    .build();
+
+            return ResponseEntity.ok(BaseApiResponse.builder()
+                    .status(AppConstants.STATUS_OK)
+                    .success(AppConstants.SUCCESS)
+                    .message(AppConstants.SUCCESS_MESSAGE)
+                    .data(response)
+                    .build());
+
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message("Error: " + e.getMessage()).data(null).build());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+                    BaseApiResponse.builder()
+                            .status(AppConstants.STATUS_ERROR)
+                            .success(AppConstants.FAILURE)
+                            .message("Error: " + e.getMessage())
+                            .data(null)
+                            .build());
         }
     }
 

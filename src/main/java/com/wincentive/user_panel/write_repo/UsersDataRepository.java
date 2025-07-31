@@ -20,7 +20,5 @@ public interface UsersDataRepository extends JpaRepository<UsersData, Long> {
             "   OR b.shopName LIKE %:query%",
             nativeQuery = true)
     List<DealerSearchResponse> searchDealers(@Param("query") String query);
-
     List<UsersData> findByUserType(Integer userType);
-
 }
