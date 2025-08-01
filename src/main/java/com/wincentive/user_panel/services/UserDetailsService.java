@@ -2,9 +2,7 @@ package com.wincentive.user_panel.services;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.user_panel.constants.AppConstants;
-import com.wincentive.user_panel.models.BusinessInformation;
-import com.wincentive.user_panel.models.UserKycDocuments;
-import com.wincentive.user_panel.models.UsersData;
+import com.wincentive.user_panel.models.*;
 import com.wincentive.user_panel.write_repo.UsersDataRepository;
 import com.wincentive.user_panel.requestDTO.GetUserDetailsRequest;
 import com.wincentive.user_panel.requestDTO.UpdateUserStatusRequest;
@@ -15,10 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -96,35 +91,12 @@ public class UserDetailsService {
                         .kycPanType("PAN")
                         .build();
             }
-
-            RequestHistoryDto requestHistoryDto = RequestHistoryDto.builder()
-                    .dateOfRequest(user.getCreatedDate())
-                    .dateOfApproval(user.getApprovedDate())
-                    .approvedBy(user.getApprovedBy())
-                    .build();
-
-            GetUserDetailsResponse response = GetUserDetailsResponse.builder()
-                    .personalDetails(userDto)
-                    .shopInformation(businessDto)
-                    .kycDetails(kycDto)
-                    .requestHistory(requestHistoryDto)
-                    .build();
-
-            return ResponseEntity.ok(BaseApiResponse.builder()
-                    .status(AppConstants.STATUS_OK)
-                    .success(AppConstants.SUCCESS)
-                    .message(AppConstants.SUCCESS_MESSAGE)
-                    .data(response)
-                    .build());
-
+            RequestHistoryDto requestHistoryDto = RequestHistoryDto.builder().dateOfRequest(user.getCreatedDate()).dateOfApproval(user.getApprovedDate()).approvedBy(user.getApprovedBy()).build();
+            GetUserDetailsResponse response = GetUserDetailsResponse.builder().personalDetails(userDto).shopInformation(businessDto).kycDetails(kycDto).requestHistory(requestHistoryDto).build();
+            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(response).build());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
-                    BaseApiResponse.builder()
-                            .status(AppConstants.STATUS_ERROR)
-                            .success(AppConstants.FAILURE)
-                            .message("Error: " + e.getMessage())
-                            .data(null)
-                            .build());
+                    BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message("Error: " + e.getMessage()).data(null).build());
         }
     }
 

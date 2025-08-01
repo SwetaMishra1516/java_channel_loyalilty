@@ -9,4 +9,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class GetUserDetailsRequest extends CommonRequest{
     private Long uniqueId;
+    private Integer userId;
 }

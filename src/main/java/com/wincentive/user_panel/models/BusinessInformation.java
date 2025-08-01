@@ -1,5 +1,6 @@
 package com.wincentive.user_panel.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,6 +34,7 @@ public class BusinessInformation extends BaseEntity {
     private Long userId;
 
     // Relationship with UsersData
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "userId", referencedColumnName = "autoId", foreignKey = @ForeignKey(name = "fk_userId_for_Map_user"))
     private UsersData user;

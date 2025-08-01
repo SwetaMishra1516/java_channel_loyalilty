@@ -36,6 +36,8 @@ public class AdminActionService {
             String fromDateStr = request.getFromDate();
             String toDateStr = request.getToDate();
             String search = request.getSearch();
+            Integer size = request.getSize();                // page size
+            Integer pageValue = request.getPageValue();      // current page
 
             List<UsersData> allUsers = usersDataRepository.findByUserType(userType);
 
@@ -55,6 +57,7 @@ public class AdminActionService {
             LocalDate fromDate = (fromDateStr != null && !fromDateStr.isEmpty()) ? LocalDate.parse(fromDateStr, formatter) : null;
             LocalDate toDate = (toDateStr != null && !toDateStr.isEmpty()) ? LocalDate.parse(toDateStr, formatter) : null;
 
+            // Step: Filter based on conditions
             List<UsersData> filteredUsers = allUsers.stream().filter(user -> {
                 boolean match = true;
 
@@ -73,13 +76,27 @@ public class AdminActionService {
                     match = match && user.getStatus() != null &&
                             user.getStatus().toString().equals(userStatusStr);
                 }
+
                 return match;
             }).toList();
 
+            // Step: Pagination logic
+            int totalData = filteredUsers.size();
+            int totalPage = (int) Math.ceil((double) totalData / size);
+            int startIndex = (pageValue - 1) * size;
+            int endIndex = Math.min(startIndex + size, totalData);
+
+            List<UsersData> paginatedUsers = (startIndex >= 0 && startIndex < totalData)
+                    ? filteredUsers.subList(startIndex, endIndex)
+                    : Collections.emptyList();
+
+            // Step: Convert to DTO
             List<UserDTO> allUserDTOs = new ArrayList<>();
-            for (UsersData user : filteredUsers) {
+            for (UsersData user : paginatedUsers) {
                 UserDTO dto = new UserDTO();
-                String fullName = Stream.of(user.getFirstName(), user.getMiddleName(), user.getLastName()).filter(Objects::nonNull).collect(Collectors.joining(" "));
+                String fullName = Stream.of(user.getFirstName(), user.getMiddleName(), user.getLastName())
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.joining(" "));
                 dto.setFirstName(fullName);
                 dto.setMobileNumber(user.getMobileNumber() != null ? user.getMobileNumber() : " ");
                 dto.setUniqueId(user.getAutoId());
@@ -92,23 +109,43 @@ public class AdminActionService {
                 Optional<BusinessInformation> businessOpt = businessInformationRepository.findByUserId(user.getAutoId());
                 if (businessOpt.isPresent()) {
                     BusinessInformation business = businessOpt.get();
-                    dto.setFirmName(business.getShopName() != null ? business.getShopName() : " ");
-                    dto.setState(business.getState() != null ? business.getState() : " ");
-                    dto.setOwnershipType(business.getOwnershipType() != null ? business.getOwnershipType() : " ");
-                    dto.setDistributorCode(business.getDistributorCode() != null ? business.getDistributorCode() : " ");
+                    dto.setFirmName(Optional.ofNullable(business.getShopName()).orElse(" "));
+                    dto.setState(Optional.ofNullable(business.getState()).orElse(" "));
+                    dto.setOwnershipType(Optional.ofNullable(business.getOwnershipType()).orElse(" "));
+                    dto.setDistributorCode(Optional.ofNullable(business.getDistributorCode()).orElse(" "));
                 } else {
                     dto.setFirmName(null);
                     dto.setState(null);
                     dto.setOwnershipType(null);
                     dto.setDistributorCode(null);
                 }
+
                 allUserDTOs.add(dto);
             }
-            return ResponseEntity.ok(BaseApiResponseAdminPanel.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE)
-                    .pending(pending).approved(approved).rejected(rejected).blocked(blocked).totalData(null).totalPage(null).data(allUserDTOs).build());
+
+            // Step: Return response with pagination info
+            return ResponseEntity.ok(BaseApiResponseAdminPanel.builder()
+                    .status(AppConstants.STATUS_OK)
+                    .success(AppConstants.SUCCESS)
+                    .message(AppConstants.SUCCESS_MESSAGE)
+                    .pending(pending)
+                    .approved(approved)
+                    .rejected(rejected)
+                    .blocked(blocked)
+                    .totalData(totalData)
+                    .totalPage(totalPage)
+                    .data(allUserDTOs)
+                    .build());
 
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponseAdminPanel.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message("Exception: " + e.getMessage()).data(null).build());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+                    BaseApiResponseAdminPanel.builder()
+                            .status(AppConstants.STATUS_ERROR)
+                            .success(AppConstants.FAILURE)
+                            .message("Exception: " + e.getMessage())
+                            .data(null)
+                            .build());
         }
     }
+
 }

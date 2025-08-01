@@ -1,5 +1,6 @@
 package com.wincentive.user_panel.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -25,6 +26,8 @@ public class UserKycDocuments extends BaseEntity{
     private String panCardImage;
     @Column(name = "userId", insertable = false, updatable = false)
     private Long userId;
+
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "userId", referencedColumnName = "autoId", foreignKey = @ForeignKey(name = "fk_userId_for_table_relation"))
     private UsersData user;

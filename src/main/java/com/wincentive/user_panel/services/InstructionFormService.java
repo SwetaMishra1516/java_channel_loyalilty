@@ -24,7 +24,7 @@ public class InstructionFormService {
         List<FormTypeResponse> responseList = new ArrayList<>();
 
         for (DynamicFormType formType : formTypes) {
-            List<DynamicFormField> fields = formFieldRepository.findByTypeId(formType.getAutoId().intValue());
+            List<DynamicFormField> fields = formFieldRepository.findByTypeIdAndStatus(formType.getAutoId().intValue() , 1);
 
             List<FormFieldResponse> fieldResponses = fields.stream().map(field -> {
                 Map<String, Object> validationMap = null;

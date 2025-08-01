@@ -1,9 +1,8 @@
 package com.wincentive.user_panel.services;
 
-import com.wincentive.user_panel.models.BusinessInformation;
-import com.wincentive.user_panel.models.UserKycDocuments;
-import com.wincentive.user_panel.models.UsersData;
+import com.wincentive.user_panel.models.*;
 import com.wincentive.user_panel.write_repo.BusinessInformationRepository;
+import com.wincentive.user_panel.write_repo.FormValueRepository;
 import com.wincentive.user_panel.write_repo.UserKycDocumentsRepository;
 import com.wincentive.user_panel.write_repo.UsersDataRepository;
 import com.wincentive.user_panel.requestDTO.FormFieldDTO;
@@ -11,6 +10,7 @@ import com.wincentive.user_panel.requestDTO.InstructionFormRequestDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -21,22 +21,24 @@ public class FormDataService {
     private final UsersDataRepository usersDataRepository;
     private final BusinessInformationRepository businessInfoRepository;
     private final UserKycDocumentsRepository kycRepository;
+    private final FormValueRepository formValueRepository;
 
     public void saveDynamicFormData(List<InstructionFormRequestDTO> formList) {
         UsersData userData = new UsersData();
+        userData.setStatus(0);
         BusinessInformation businessInfo = new BusinessInformation();
         UserKycDocuments kycDocuments = new UserKycDocuments();
 
+        List<DynamicFormValue> dynamicFormValueList = new ArrayList<>();
+
         for (InstructionFormRequestDTO form : formList) {
-            // ✅✅✅ CHANGE 1: Outer-level field "userType" ko save karne ke liye ye line add ki gayi hai
             if (form.getUserType() != null) {
                 setFieldValueByColumnName(userData, "userType", form.getUserType());
-                setFieldValueByColumnName(userData, "status" , "0");
             }
 
             for (FormFieldDTO field : form.getFields()) {
                 String formSaveType = field.getFormSaveType();
-                String columnName = field.getSaveColumnName(); // Get dynamic column name
+                String columnName = field.getSaveColumnName();
                 String value = String.valueOf(field.getFieldValue());
 
                 switch (formSaveType) {
@@ -49,17 +51,24 @@ public class FormDataService {
                     case "3": // user_kyc_documents
                         setFieldValueByColumnName(kycDocuments, columnName, value);
                         break;
+                    case "4": // dynamic_form_values
+                        DynamicFormValue dynamicFormValue = DynamicFormValue.builder().fieldValues(value).formFieldId(field.getAutoId()).formTypeId(Long.valueOf(field.getFormShowType())).build();
+                        dynamicFormValueList.add(dynamicFormValue);
+                        break;
                     default:
                         break;
                 }
             }
         }
-
         usersDataRepository.save(userData);
         businessInfo.setUserId(userData.getAutoId());
         businessInfoRepository.save(businessInfo);
         kycDocuments.setUserId(userData.getAutoId());
         kycRepository.save(kycDocuments);
+        for (DynamicFormValue dynamicFormValue : dynamicFormValueList) {
+            dynamicFormValue.setUser(userData);
+        }
+        formValueRepository.saveAll(dynamicFormValueList);
     }
 
     private void setFieldValueByColumnName(Object targetObject, String columnName, String value) {
