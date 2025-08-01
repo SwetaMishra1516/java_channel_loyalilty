@@ -6,7 +6,7 @@ import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.models.UserOtp;
 import com.wincentive.user_panel.responseDTO.BaseApiResponse;
 import com.wincentive.user_panel.write_repo.UserOtpRepository;
-import com.wincentive.user_panel.requestDTO.*;
+import com.wincentive.user_panel.requestDto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -57,70 +57,10 @@ public class OtpService {
     @Value("${sms.uniqueId}")
     private String smsUniqueId;
 
-//    public BaseApiResponse handleOtpRequest(String decryptedJson) {
-//        ObjectMapper mapper = new ObjectMapper();
-//        try {
-//            OtpRequestDTO request = mapper.readValue(decryptedJson, OtpRequestDTO.class);
-//            if ("7009561961".equals(request.getMobileNumber()) && "0".equals(request.getSendOtp())) {
-//                if ("123456".equals(request.getVerifyOtp())) {
-//                    return BaseApiResponse.builder()
-//                            .status(AppConstants.STATUS_OK)
-//                            .success(AppConstants.SUCCESS)
-//                            .message("Static OTP verified successfully")
-//                            .data(null)
-//                            .build();
-//                } else {
-//                    return BaseApiResponse.builder()
-//                            .status(AppConstants.STATUS_ERROR)
-//                            .success(AppConstants.FAILURE)
-//                            .message("Invalid static OTP")
-//                            .data(null)
-//                            .build();
-//                }
-//            }
-//            if ("0".equals(request.getSendOtp())) {
-//                return verifyOtp(request.getMobileNumber(), request.getVerifyOtp());
-//            }
-//            String otp = this.generateAndSaveOtp(request);
-//
-//            if ("2".equals(request.getSendOtp())) {
-//                updateResendFlag(request.getMobileNumber());
-//            }
-//            if ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp())) {
-//                if (request.getEmail() != null && !request.getEmail().isEmpty()) {
-//                    this.sendEmail(request.getEmail(), otp);
-//                }
-//
-//                SmsOtpRequest smsRequest = this.buildSmsRequest(request.getMobileNumber(), otp);
-//                this.sendSms(smsRequest);
-//            }
-//
-//            if ("1".equals(request.getCall())) {
-//                CallOtpRequest voiceRequest = new CallOtpRequest(
-//                        request.getMobileNumber(), smsUniqueId, country_code, otp);
-//                this.sendVoiceSms(voiceRequest);
-//            }
-//
-//            return BaseApiResponse.builder()
-//                    .status(AppConstants.STATUS_OK)
-//                    .success(AppConstants.SUCCESS)
-//                    .message(AppConstants.OTP_SUCCESS)
-//                    .data(null)
-//                    .build();
-//        } catch (Exception e) {
-//            return BaseApiResponse.builder()
-//                    .status(AppConstants.STATUS_ERROR)
-//                    .success(AppConstants.FAILURE)
-//                    .message(AppConstants.ERROR_PREFIX + e.getMessage())
-//                    .data(null)
-//                    .build();
-//        }
-//    }
-
     public BaseApiResponse handleOtpRequest(String decryptedJson) {
         ObjectMapper mapper = new ObjectMapper();
         try {
-            OtpRequestDTO request = mapper.readValue(decryptedJson, OtpRequestDTO.class);
+            OtpRequest request = mapper.readValue(decryptedJson, OtpRequest.class);
 
             // STATIC OTP verification for specific number
             if ("7009561961".equals(request.getMobileNumber()) && "0".equals(request.getSendOtp())) {
@@ -174,9 +114,9 @@ public class OtpService {
             }
 
             if ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp())) {
-                if (request.getEmail() != null && !request.getEmail().isEmpty()) {
-                    this.sendEmail(request.getEmail(), otp);
-                }
+//                if (request.getEmail() != null && !request.getEmail().isEmpty()) {
+//                    this.sendEmail(request.getEmail(), otp);
+//                }
 
                 SmsOtpRequest smsRequest = this.buildSmsRequest(request.getMobileNumber(), otp);
                 this.sendSms(smsRequest);
@@ -225,7 +165,7 @@ public class OtpService {
         }
     }
 
-    public String generateAndSaveOtp(OtpRequestDTO request) {
+    public String generateAndSaveOtp(OtpRequest request) {
         int otpInt = new Random().nextInt(900000) + 100000;
         String otp = String.valueOf(otpInt);
         UserOtp userOtp = UserOtp.builder().otp(Integer.parseInt(otp)).status(1).description(AppConstants.REGISTRATION_OTP).expiryDate(LocalDateTime.now().plusMinutes(3)).resend(0).mobileNumber(request.getMobileNumber()).build();
@@ -235,7 +175,7 @@ public class OtpService {
 
     public void sendEmail(String toEmail, String otp) {
         try {
-            Mailer mailer = new Mailer();
+            MailerRequest mailer = new MailerRequest();
             mailer.setTo(Collections.singletonList(toEmail));
             mailer.setCc(Collections.singletonList(""));
             mailer.setBcc(Collections.singletonList(""));

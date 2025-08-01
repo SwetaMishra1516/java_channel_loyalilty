@@ -1,4 +1,4 @@
-package com.wincentive.user_panel.requestDTO;
+package com.wincentive.user_panel.requestDto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -7,9 +7,13 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class CallOtpRequest {
+public class SmsOtpRequest {
     private String toNumber;
+    private String message;
+    private String clientid;
     private String uniqueId;
     private String country_code;
-    private String otp;
+    private String templateId;
+    private String senderId;
+    private String type;
 }

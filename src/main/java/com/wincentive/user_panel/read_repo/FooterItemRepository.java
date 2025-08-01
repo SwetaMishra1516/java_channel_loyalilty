@@ -1,9 +1,0 @@
-package com.wincentive.user_panel.read_repo;
-
-import com.wincentive.user_panel.models.FooterItem;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
-
-@Repository
-public interface FooterItemRepository extends JpaRepository<FooterItem, Long> {
-}

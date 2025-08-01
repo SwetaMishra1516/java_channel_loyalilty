@@ -1,7 +1,7 @@
 package com.wincentive.user_panel.services;
 
-import com.wincentive.user_panel.requestDTO.FormFieldDTO;
-import com.wincentive.user_panel.requestDTO.InstructionFormRequestDTO;
+import com.wincentive.user_panel.requestDto.FormFieldRequest;
+import com.wincentive.user_panel.requestDto.InstructionFormRequest;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,11 +11,11 @@ import java.util.regex.Pattern;
 @Service
 public class DynamicFormValidator {
 
-    public List<String> validateDynamicFields(List<InstructionFormRequestDTO> formList) {
+    public List<String> validateDynamicFields(List<InstructionFormRequest> formList) {
         List<String> errors = new ArrayList<>();
 
-        for (InstructionFormRequestDTO form : formList) {
-            for (FormFieldDTO field : form.getFields()) {
+        for (InstructionFormRequest form : formList) {
+            for (FormFieldRequest field : form.getFields()) {
                 Map<String, Object> rules = field.getValidationRules();
                 Object value = field.getFieldValue();
                 String label = field.getLabel();

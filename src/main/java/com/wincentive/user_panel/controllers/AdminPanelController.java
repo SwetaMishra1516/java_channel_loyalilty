@@ -3,7 +3,7 @@ package com.wincentive.user_panel.controllers;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.user_panel.configurations.EncryptDecrypt;
 import com.wincentive.user_panel.constants.AppConstants;
-import com.wincentive.user_panel.requestDTO.UpdateUserStatusRequest;
+import com.wincentive.user_panel.requestDto.UpdateUserStatusRequest;
 import com.wincentive.user_panel.responseDTO.BaseApiResponse;
 import com.wincentive.user_panel.responseDTO.BaseApiResponseAdminPanel;
 import com.wincentive.user_panel.services.AdminActionService;
@@ -31,7 +31,7 @@ public class AdminPanelController {
             String decryptedJson = encryptDecrypt.decryptText(checksum);
             return adminActionService.handleAdminAction(decryptedJson);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponseAdminPanel.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message("Exception: " + e.getMessage()).data(null).build());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponseAdminPanel.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.EXCEPTIONS + e.getMessage()).data(null).build());
         }
     }
 
@@ -42,15 +42,14 @@ public class AdminPanelController {
             String decryptedJson = encryptDecrypt.decryptText(checksum);
             return userDetailsService.getUserDetails(decryptedJson);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message("Exception: " + e.getMessage()).data(null).build()
-            );
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.EXCEPTIONS+ e.getMessage()).data(null).build());
         }
     }
 
     @PostMapping(AppConstants.UPDATE_USER_DETAILS)
     public ResponseEntity<BaseApiResponse> updateUserStatus(@RequestBody Map<String, Object> body) {
         try {
-            String checksum = body.get("checksum").toString();
+            String checksum = body.get(AppConstants.CHECKSUM).toString();
             String decryptedJson = encryptDecrypt.decryptText(checksum);
             ObjectMapper mapper = new ObjectMapper();
             UpdateUserStatusRequest request = mapper.readValue(decryptedJson, UpdateUserStatusRequest.class);

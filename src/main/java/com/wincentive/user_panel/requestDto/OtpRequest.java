@@ -1,4 +1,4 @@
-package com.wincentive.user_panel.requestDTO;
+package com.wincentive.user_panel.requestDto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -7,10 +7,9 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class OtpRequestDTO extends CommonRequest {
+public class OtpRequest extends CommonRequest {
     private String sendOtp;
     private String verifyOtp;
     private String call;
     private String mobileNumber;
-    private String email;
 }

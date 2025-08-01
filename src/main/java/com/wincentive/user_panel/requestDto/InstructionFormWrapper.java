@@ -1,4 +1,4 @@
-package com.wincentive.user_panel.requestDTO;
+package com.wincentive.user_panel.requestDto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
@@ -10,6 +10,6 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class InstructionFormWrapperDTO  extends CommonRequest{
-    private List<InstructionFormRequestDTO> data;
+public class InstructionFormWrapper extends CommonRequest{
+    private List<InstructionFormRequest> data;
 }

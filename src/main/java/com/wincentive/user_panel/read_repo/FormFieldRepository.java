@@ -7,6 +7,5 @@ import java.util.List;
 
 @Repository
 public interface FormFieldRepository extends JpaRepository<DynamicFormField, Long> {
-//    List<DynamicFormField> findByTypeId(Integer typeId);
     List<DynamicFormField> findByTypeIdAndStatus(Integer typeId, Integer status);
 }

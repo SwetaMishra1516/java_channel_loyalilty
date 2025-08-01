@@ -5,7 +5,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import java.util.Date;
-import java.util.List;
 
 @Entity
 @Table(name = "users_data")
@@ -45,12 +44,4 @@ public class UsersData extends BaseEntity{
     @Temporal(TemporalType.TIMESTAMP)
     private Date rejectionDate;
     private String rejectedBy;
-// change
-//    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-//    private List<BusinessInformation> businessInformationList;
-
-//    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-//    private List<BusinessInformation> businessInformationList;
-//
-
 }

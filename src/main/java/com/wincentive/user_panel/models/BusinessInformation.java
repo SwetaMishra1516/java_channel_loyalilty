@@ -28,12 +28,8 @@ public class BusinessInformation extends BaseEntity {
     private String distributorName;
     private String gstCertificate;
     private String shopImage;
-//    private Long userId;
-    // Read-only userId field (for direct access if needed)
     @Column(name = "userId", insertable = false, updatable = false)
     private Long userId;
-
-    // Relationship with UsersData
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "userId", referencedColumnName = "autoId", foreignKey = @ForeignKey(name = "fk_userId_for_Map_user"))

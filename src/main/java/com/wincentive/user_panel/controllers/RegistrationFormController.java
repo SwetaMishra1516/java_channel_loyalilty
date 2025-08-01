@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.user_panel.configurations.EncryptDecrypt;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.responseDTO.FooterSectionResponseDTO;
-import com.wincentive.user_panel.requestDTO.*;
+import com.wincentive.user_panel.requestDto.*;
 import com.wincentive.user_panel.responseDTO.BaseApiResponse;
 import com.wincentive.user_panel.responseDTO.DealerSearchResponse;
 import com.wincentive.user_panel.responseDTO.FormTypeResponse;
@@ -84,7 +84,7 @@ public class RegistrationFormController {
             String checksum = requestBody.get(AppConstants.CHECKSUM).toString();
             String decryptedJson = encryptDecrypt.decryptText(checksum);
             ObjectMapper mapper = new ObjectMapper();
-            InstructionFormWrapperDTO wrapper = mapper.readValue(decryptedJson, InstructionFormWrapperDTO.class);
+            InstructionFormWrapper wrapper = mapper.readValue(decryptedJson, InstructionFormWrapper.class);
             List<String> validationErrors = dynamicFormValidator.validateDynamicFields(wrapper.getData());
             if (!validationErrors.isEmpty()) {
                 return ResponseEntity.badRequest().body(BaseApiResponse.builder().status(AppConstants.STATUS_BAD).success(AppConstants.FAILURE).message(AppConstants.VALIDATION_FAILED).data(validationErrors).build());

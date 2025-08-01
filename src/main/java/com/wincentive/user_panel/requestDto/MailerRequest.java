@@ -1,4 +1,4 @@
-package com.wincentive.user_panel.requestDTO;
+package com.wincentive.user_panel.requestDto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -8,7 +8,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class Mailer {
+public class MailerRequest {
     private List<String> to;
     private List<String> cc;
     private List<String> bcc;

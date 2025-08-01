@@ -1,4 +1,4 @@
-package com.wincentive.user_panel.requestDTO;
+package com.wincentive.user_panel.requestDto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
@@ -7,13 +7,13 @@ import java.util.Map;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
-public class FormFieldDTO {
+public class FormFieldRequest {
     private Long autoId;
     private String label;
     private String type;
     private Long typeId;
     private String placeHolder;
-    private List<OptionDTO> options;
+    private List<OptionRequest> options;
     private int status;
     private String formShowType;
     private String formSaveType;

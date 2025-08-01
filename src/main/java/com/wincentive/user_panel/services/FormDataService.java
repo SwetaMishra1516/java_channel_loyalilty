@@ -5,8 +5,8 @@ import com.wincentive.user_panel.write_repo.BusinessInformationRepository;
 import com.wincentive.user_panel.write_repo.FormValueRepository;
 import com.wincentive.user_panel.write_repo.UserKycDocumentsRepository;
 import com.wincentive.user_panel.write_repo.UsersDataRepository;
-import com.wincentive.user_panel.requestDTO.FormFieldDTO;
-import com.wincentive.user_panel.requestDTO.InstructionFormRequestDTO;
+import com.wincentive.user_panel.requestDto.FormFieldRequest;
+import com.wincentive.user_panel.requestDto.InstructionFormRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.lang.reflect.Field;
@@ -23,7 +23,7 @@ public class FormDataService {
     private final UserKycDocumentsRepository kycRepository;
     private final FormValueRepository formValueRepository;
 
-    public void saveDynamicFormData(List<InstructionFormRequestDTO> formList) {
+    public void saveDynamicFormData(List<InstructionFormRequest> formList) {
         UsersData userData = new UsersData();
         userData.setStatus(0);
         BusinessInformation businessInfo = new BusinessInformation();
@@ -31,12 +31,12 @@ public class FormDataService {
 
         List<DynamicFormValue> dynamicFormValueList = new ArrayList<>();
 
-        for (InstructionFormRequestDTO form : formList) {
+        for (InstructionFormRequest form : formList) {
             if (form.getUserType() != null) {
                 setFieldValueByColumnName(userData, "userType", form.getUserType());
             }
 
-            for (FormFieldDTO field : form.getFields()) {
+            for (FormFieldRequest field : form.getFields()) {
                 String formSaveType = field.getFormSaveType();
                 String columnName = field.getSaveColumnName();
                 String value = String.valueOf(field.getFieldValue());

@@ -1,10 +1,10 @@
-package com.wincentive.user_panel.requestDTO;
+package com.wincentive.user_panel.requestDto;
 
 import lombok.Data;
 import java.util.List;
 
 @Data
-public class InstructionFormRequestDTO {
+public class InstructionFormRequest {
     private Long autoId;
     private String formName;
     private String type;
@@ -12,5 +12,5 @@ public class InstructionFormRequestDTO {
     private int sequence;
     private int status;
     private String userType;
-    private List<FormFieldDTO> fields;
+    private List<FormFieldRequest> fields;
 }

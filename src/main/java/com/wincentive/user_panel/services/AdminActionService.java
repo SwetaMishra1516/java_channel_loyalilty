@@ -6,7 +6,7 @@ import com.wincentive.user_panel.models.BusinessInformation;
 import com.wincentive.user_panel.models.UsersData;
 import com.wincentive.user_panel.responseDTO.*;
 import com.wincentive.user_panel.write_repo.UsersDataRepository;
-import com.wincentive.user_panel.requestDTO.AdminActionRequest;
+import com.wincentive.user_panel.requestDto.AdminActionRequest;
 import com.wincentive.user_panel.write_repo.BusinessInformationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -57,28 +57,27 @@ public class AdminActionService {
             LocalDate fromDate = (fromDateStr != null && !fromDateStr.isEmpty()) ? LocalDate.parse(fromDateStr, formatter) : null;
             LocalDate toDate = (toDateStr != null && !toDateStr.isEmpty()) ? LocalDate.parse(toDateStr, formatter) : null;
 
-            // Step: Filter based on conditions
-            List<UsersData> filteredUsers = allUsers.stream().filter(user -> {
-                boolean match = true;
+            List<UsersData> filteredUsers = allUsers.stream()
+                    .filter(user -> {
+                        boolean match = true;
 
-                if (fromDate != null && toDate != null) {
-                    Date createdDate = user.getCreatedDate();
-                    LocalDate created = (createdDate != null) ? createdDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
-                    match = created != null && !created.isBefore(fromDate) && !created.isAfter(toDate);
-                }
+                        if (fromDate != null && toDate != null) {
+                            Date createdDate = user.getCreatedDate();
+                            LocalDate created = (createdDate != null) ? createdDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate() : null;
+                            match = created != null && !created.isBefore(fromDate) && !created.isAfter(toDate);
+                        }
 
-                if (search != null && !search.isEmpty()) {
-                    match = match && user.getFirstName() != null &&
-                            user.getFirstName().toLowerCase().contains(search.toLowerCase());
-                }
+                        if (search != null && !search.isEmpty()) {
+                            match = match && user.getFirstName() != null &&
+                                    user.getFirstName().toLowerCase().contains(search.toLowerCase());
+                        }
 
-                if (userStatusStr != null && !userStatusStr.isEmpty()) {
-                    match = match && user.getStatus() != null &&
-                            user.getStatus().toString().equals(userStatusStr);
-                }
-
-                return match;
-            }).toList();
+                        if (userStatusStr != null && !userStatusStr.isEmpty()) {
+                            match = match && user.getStatus() != null &&
+                                    user.getStatus().toString().equals(userStatusStr);
+                        }
+                        return match;
+                    }).sorted(Comparator.comparing(UsersData::getAutoId).reversed()).toList();
 
             // Step: Pagination logic
             int totalData = filteredUsers.size();

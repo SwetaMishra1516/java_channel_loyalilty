@@ -15,7 +15,6 @@ public class UserKycDocuments extends BaseEntity{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer autoId;
-//    private Long userId;
     private String aadharCardNumber;
     private String panCardNumber;
     @Column(name = "aadharFrontImage", columnDefinition = "TEXT")
@@ -26,7 +25,6 @@ public class UserKycDocuments extends BaseEntity{
     private String panCardImage;
     @Column(name = "userId", insertable = false, updatable = false)
     private Long userId;
-
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "userId", referencedColumnName = "autoId", foreignKey = @ForeignKey(name = "fk_userId_for_table_relation"))
