@@ -73,42 +73,37 @@ public class FormDataService {
 
     private void setFieldValueByColumnName(Object targetObject, String columnName, String value) {
         try {
-            Field field = Arrays.stream(targetObject.getClass().getDeclaredFields()).filter(f -> f.getName().equalsIgnoreCase(columnName)).findFirst().orElse(null);
+            Field field = Arrays.stream(targetObject.getClass().getDeclaredFields())
+                    .filter(f -> f.getName().equals(columnName)) // ✅ case-sensitive, exact match
+                    .findFirst()
+                    .orElse(null);
 
-            if (field != null) {
-                field.setAccessible(true);
-                Class<?> fieldType = field.getType();
-                if (fieldType == String.class) {
-                    field.set(targetObject, value);
-                } else if (fieldType == Byte.class || fieldType == byte.class) {
-                    field.set(targetObject, parseByte(value));
-                } else if (fieldType == Long.class || fieldType == long.class) {
-                    field.set(targetObject, parseLong(value));
-                } else if (fieldType == Boolean.class || fieldType == boolean.class) {
-                    field.set(targetObject, parseBoolean(value));
-                }
+            if (field == null) {
+                System.err.println("Field not found: " + columnName + " in class: " + targetObject.getClass().getSimpleName());
+                return;
             }
+
+            field.setAccessible(true);
+            Class<?> fieldType = field.getType();
+
+            if (fieldType == String.class) {
+                field.set(targetObject, value);
+            } else if (fieldType == Byte.class || fieldType == byte.class) {
+                field.set(targetObject, Byte.parseByte(value));
+            } else if (fieldType == Long.class || fieldType == long.class) {
+                field.set(targetObject, Long.parseLong(value));
+            } else if (fieldType == Integer.class || fieldType == int.class) {
+                field.set(targetObject, Integer.parseInt(value));
+            } else if (fieldType == Boolean.class || fieldType == boolean.class) {
+                field.set(targetObject, Boolean.parseBoolean(value));
+            } else {
+                System.err.println("Unsupported field type: " + fieldType.getName() + " for column: " + columnName);
+            }
+            System.out.println("✅ Field set: " + columnName + " = " + value + " on " + targetObject.getClass().getSimpleName());
         } catch (Exception e) {
-            System.err.println("Failed to set field: " + columnName + " => " + e.getMessage());
+            System.err.println("❌ Failed to set field: " + columnName + " => " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
-    private Byte parseByte(String value) {
-        try {
-            return Byte.valueOf(value.trim());
-        } catch (Exception e) {
-            return 0;
-        }
-    }
-
-    private Long parseLong(String value) {
-        try {
-            return Long.parseLong(value.trim());
-        } catch (Exception e) {
-            return null;
-        }
-    }
-    private Boolean parseBoolean(String value) {
-        return "1".equals(value.trim()) || "true".equalsIgnoreCase(value.trim());
-    }
 }

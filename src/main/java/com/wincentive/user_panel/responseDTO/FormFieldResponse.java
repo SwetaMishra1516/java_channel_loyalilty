@@ -18,9 +18,7 @@ public class FormFieldResponse {
     private String type;
     private Integer typeId;
     private String placeHolder;
-//    private String options;
-//    private Map<String, Object> options;
-private List<Map<String, Object>> options;
+    private List<Map<String, Object>> options;
     private Integer status;
     private String formShowType;
     private String formSaveType;
