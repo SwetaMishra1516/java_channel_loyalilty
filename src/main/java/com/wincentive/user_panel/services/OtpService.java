@@ -62,7 +62,6 @@ public class OtpService {
         try {
             OtpRequest request = mapper.readValue(decryptedJson, OtpRequest.class);
 
-            // STATIC OTP verification for specific number
             if ("7009561961".equals(request.getMobileNumber()) && "0".equals(request.getSendOtp())) {
                 if ("123456".equals(request.getVerifyOtp())) {
                     return BaseApiResponse.builder()

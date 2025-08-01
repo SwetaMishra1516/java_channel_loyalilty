@@ -36,8 +36,8 @@ public class AdminActionService {
             String fromDateStr = request.getFromDate();
             String toDateStr = request.getToDate();
             String search = request.getSearch();
-            Integer size = request.getSize();                // page size
-            Integer pageValue = request.getPageValue();      // current page
+            Integer size = request.getSize();
+            Integer pageValue = request.getPageValue();
 
             List<UsersData> allUsers = usersDataRepository.findByUserType(userType);
 
@@ -57,8 +57,7 @@ public class AdminActionService {
             LocalDate fromDate = (fromDateStr != null && !fromDateStr.isEmpty()) ? LocalDate.parse(fromDateStr, formatter) : null;
             LocalDate toDate = (toDateStr != null && !toDateStr.isEmpty()) ? LocalDate.parse(toDateStr, formatter) : null;
 
-            List<UsersData> filteredUsers = allUsers.stream()
-                    .filter(user -> {
+            List<UsersData> filteredUsers = allUsers.stream().filter(user -> {
                         boolean match = true;
 
                         if (fromDate != null && toDate != null) {
@@ -67,35 +66,39 @@ public class AdminActionService {
                             match = created != null && !created.isBefore(fromDate) && !created.isAfter(toDate);
                         }
 
-                        if (search != null && !search.isEmpty()) {
-                            match = match && user.getFirstName() != null &&
-                                    user.getFirstName().toLowerCase().contains(search.toLowerCase());
-                        }
+                if (search != null && !search.isEmpty()) {
+                    boolean firstNameMatch = user.getFirstName() != null &&
+                            user.getFirstName().toLowerCase().contains(search.toLowerCase());
 
-                        if (userStatusStr != null && !userStatusStr.isEmpty()) {
+                    boolean mobileMatch = user.getMobileNumber() != null &&
+                            user.getMobileNumber().contains(search);
+                    Optional<BusinessInformation> businessOpt = businessInformationRepository.findByUserId(user.getAutoId());
+                    boolean shopNameMatch = false;
+                    if (businessOpt.isPresent()) {
+                        String shopName = businessOpt.get().getShopName();
+                        shopNameMatch = shopName != null && shopName.toLowerCase().contains(search.toLowerCase());
+                    }
+                    match = match && (firstNameMatch || mobileMatch || shopNameMatch);
+                }
+
+                if (userStatusStr != null && !userStatusStr.isEmpty()) {
                             match = match && user.getStatus() != null &&
                                     user.getStatus().toString().equals(userStatusStr);
                         }
                         return match;
                     }).sorted(Comparator.comparing(UsersData::getAutoId).reversed()).toList();
 
-            // Step: Pagination logic
             int totalData = filteredUsers.size();
             int totalPage = (int) Math.ceil((double) totalData / size);
             int startIndex = (pageValue - 1) * size;
             int endIndex = Math.min(startIndex + size, totalData);
 
-            List<UsersData> paginatedUsers = (startIndex >= 0 && startIndex < totalData)
-                    ? filteredUsers.subList(startIndex, endIndex)
-                    : Collections.emptyList();
+            List<UsersData> paginatedUsers = (startIndex >= 0 && startIndex < totalData) ? filteredUsers.subList(startIndex, endIndex) : Collections.emptyList();
 
-            // Step: Convert to DTO
             List<UserDTO> allUserDTOs = new ArrayList<>();
             for (UsersData user : paginatedUsers) {
                 UserDTO dto = new UserDTO();
-                String fullName = Stream.of(user.getFirstName(), user.getMiddleName(), user.getLastName())
-                        .filter(Objects::nonNull)
-                        .collect(Collectors.joining(" "));
+                String fullName = Stream.of(user.getFirstName(), user.getMiddleName(), user.getLastName()).filter(Objects::nonNull).collect(Collectors.joining(" "));
                 dto.setFirstName(fullName);
                 dto.setMobileNumber(user.getMobileNumber() != null ? user.getMobileNumber() : " ");
                 dto.setUniqueId(user.getAutoId());
@@ -118,11 +121,8 @@ public class AdminActionService {
                     dto.setOwnershipType(null);
                     dto.setDistributorCode(null);
                 }
-
                 allUserDTOs.add(dto);
             }
-
-            // Step: Return response with pagination info
             return ResponseEntity.ok(BaseApiResponseAdminPanel.builder()
                     .status(AppConstants.STATUS_OK)
                     .success(AppConstants.SUCCESS)
@@ -138,12 +138,7 @@ public class AdminActionService {
 
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
-                    BaseApiResponseAdminPanel.builder()
-                            .status(AppConstants.STATUS_ERROR)
-                            .success(AppConstants.FAILURE)
-                            .message("Exception: " + e.getMessage())
-                            .data(null)
-                            .build());
+                    BaseApiResponseAdminPanel.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.EXCEPTIONS+ e.getMessage()).data(null).build());
         }
     }
 

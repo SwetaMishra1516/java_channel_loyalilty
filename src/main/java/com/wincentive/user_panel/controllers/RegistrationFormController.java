@@ -3,11 +3,8 @@ package com.wincentive.user_panel.controllers;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.user_panel.configurations.EncryptDecrypt;
 import com.wincentive.user_panel.constants.AppConstants;
-import com.wincentive.user_panel.responseDTO.FooterSectionResponseDTO;
+import com.wincentive.user_panel.responseDTO.*;
 import com.wincentive.user_panel.requestDto.*;
-import com.wincentive.user_panel.responseDTO.BaseApiResponse;
-import com.wincentive.user_panel.responseDTO.DealerSearchResponse;
-import com.wincentive.user_panel.responseDTO.FormTypeResponse;
 import com.wincentive.user_panel.services.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
@@ -37,12 +34,10 @@ public class RegistrationFormController {
             String decryptedJson = encryptDecrypt.decryptText(checksum);
             ObjectMapper mapper = new ObjectMapper();
             InstructionPageRequest body = mapper.readValue(decryptedJson, InstructionPageRequest.class);
-            if (body.getStatus() == null || body.getStatus().trim().isEmpty()) {
-                throw new IllegalArgumentException(AppConstants.MISSING_STATUS);
-            }
-            Integer status = Integer.parseInt(body.getStatus());
+            int status = 1;
             String instruction = pageInstructionService.getMainInstructionByUserTypeAndStatus(body.getUserType(), status);
-            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(instruction != null ? instruction : AppConstants.NO_DATA_FOUND).build());
+            InstructionResponse response = new InstructionResponse(instruction != null ? instruction : AppConstants.NO_DATA_FOUND);
+            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(response).build());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).data(null).build());
         }
@@ -119,7 +114,7 @@ public class RegistrationFormController {
             String checksum = requestBody.get(AppConstants.CHECKSUM);
             String decryptedJson = encryptDecrypt.decryptText(checksum);
             ObjectMapper mapper = new ObjectMapper();
-            InstructionPageRequest body = mapper.readValue(decryptedJson, InstructionPageRequest.class);
+            FooterPageRequest body = mapper.readValue(decryptedJson, FooterPageRequest.class);
             if (body.getStatus() == null || body.getStatus().trim().isEmpty()) {
                 throw new IllegalArgumentException(AppConstants.STATUS_MISSING);
             }

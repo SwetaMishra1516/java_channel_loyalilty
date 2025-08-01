@@ -11,5 +11,4 @@ import lombok.NoArgsConstructor;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class InstructionPageRequest extends CommonRequest {
     private String userType;
-    private String status;
 }
