@@ -9,6 +9,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class HealthCheck {
     @GetMapping("channelLoyality/healthcheck")
     public String healthCheck() {
-        return "I'm healthy project :)) ";
+        return "I'm healthy project#### ";
     }
 }
