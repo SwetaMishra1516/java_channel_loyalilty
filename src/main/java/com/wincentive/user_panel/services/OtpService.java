@@ -15,7 +15,6 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
@@ -64,86 +63,38 @@ public class OtpService {
 
             if ("7009561961".equals(request.getMobileNumber()) && "0".equals(request.getSendOtp())) {
                 if ("123456".equals(request.getVerifyOtp())) {
-                    return BaseApiResponse.builder()
-                            .status(AppConstants.STATUS_OK)
-                            .success(AppConstants.SUCCESS)
-                            .message("Static OTP verified successfully")
-                            .data(null)
-                            .build();
+                    return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message("Static OTP verified successfully").data(null).build();
                 } else {
-                    return BaseApiResponse.builder()
-                            .status(AppConstants.STATUS_ERROR)
-                            .success(AppConstants.FAILURE)
-                            .message("Invalid static OTP")
-                            .data(null)
-                            .build();
+                    return BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message("Invalid OTP").data(null).build();
                 }
             }
-
-            // SKIP actual sending for 7009561961, just mock response
             if ("7009561961".equals(request.getMobileNumber()) &&
                     ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp()))) {
-
-                // Still generate and maybe save OTP to DB if needed (optional)
-                String otp = this.generateAndSaveOtp(request);
-
-                // Optionally update resend flag
                 if ("2".equals(request.getSendOtp())) {
                     updateResendFlag(request.getMobileNumber());
                 }
-
-                return BaseApiResponse.builder()
-                        .status(AppConstants.STATUS_OK)
-                        .success(AppConstants.SUCCESS)
-                        .message("OTP sent successfully")
-                        .data(null)
-                        .build();
+                return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message("OTP sent successfully").data(null).build();
             }
-
-            // Actual OTP Verification
             if ("0".equals(request.getSendOtp())) {
                 return verifyOtp(request.getMobileNumber(), request.getVerifyOtp());
             }
-
-            // Regular OTP generation
             String otp = this.generateAndSaveOtp(request);
-
             if ("2".equals(request.getSendOtp())) {
                 updateResendFlag(request.getMobileNumber());
             }
-
             if ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp())) {
-//                if (request.getEmail() != null && !request.getEmail().isEmpty()) {
-//                    this.sendEmail(request.getEmail(), otp);
-//                }
-
                 SmsOtpRequest smsRequest = this.buildSmsRequest(request.getMobileNumber(), otp);
                 this.sendSms(smsRequest);
             }
-
             if ("1".equals(request.getCall())) {
-                CallOtpRequest voiceRequest = new CallOtpRequest(
-                        request.getMobileNumber(), smsUniqueId, country_code, otp);
+                CallOtpRequest voiceRequest = new CallOtpRequest(request.getMobileNumber(), smsUniqueId, country_code, otp);
                 this.sendVoiceSms(voiceRequest);
             }
-
-            return BaseApiResponse.builder()
-                    .status(AppConstants.STATUS_OK)
-                    .success(AppConstants.SUCCESS)
-                    .message(AppConstants.OTP_SUCCESS)
-                    .data(null)
-                    .build();
-
+            return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_SUCCESS).data(null).build();
         } catch (Exception e) {
-            return BaseApiResponse.builder()
-                    .status(AppConstants.STATUS_ERROR)
-                    .success(AppConstants.FAILURE)
-                    .message(AppConstants.ERROR_PREFIX + e.getMessage())
-                    .data(null)
-                    .build();
+            return BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).data(null).build();
         }
     }
-
 
     public void updateResendFlag(String mobileNumber) {
         UserOtp otp = userOtpRepository.findTopByMobileNumberOrderByCreatedDateDesc(mobileNumber);
@@ -187,14 +138,9 @@ public class OtpService {
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.add("x-api-key", senderId);
             HttpEntity<EmailRequest> requestEntity = new HttpEntity<>(emailRequest, headers);
-            System.out.println(" email request == " + requestEntity);
             restTemplate.postForObject(emailApiUrl, requestEntity, String.class);
         } catch (HttpClientErrorException | HttpServerErrorException httpEx) {
             System.err.println("HTTP error while sending email: " + httpEx.getStatusCode() + " - " + httpEx.getResponseBodyAsString());
-        } catch (ResourceAccessException timeoutEx) {
-            System.err.println("Timeout or connection error while sending email: " + timeoutEx.getMessage());
-        } catch (Exception e) {
-            System.err.println("Unexpected error while sending email: " + e.getMessage());
         }
     }
 
@@ -213,13 +159,8 @@ public class OtpService {
             HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
             System.out.println(" SMS requestEntity == " + requestEntity);
             restTemplate.postForObject(apiUrlEmail, requestEntity, String.class);
-
         } catch (JsonProcessingException e) {
             System.err.println("JSON processing failed in sendSms(): " + e.getMessage());
-        } catch (HttpClientErrorException | HttpServerErrorException httpEx) {
-            System.err.println("HTTP error in sendSms(): " + httpEx.getStatusCode() + " - " + httpEx.getResponseBodyAsString());
-        } catch (Exception e) {
-            System.err.println("Unexpected error in sendSms(): " + e.getMessage());
         }
     }
 
@@ -242,10 +183,6 @@ public class OtpService {
             System.out.println(" response Voice = " + response);
         } catch (JsonProcessingException e) {
             System.err.println("JSON processing failed: " + e.getMessage());
-        } catch (HttpClientErrorException | HttpServerErrorException httpEx) {
-            System.err.println("HTTP error occurred: " + httpEx.getStatusCode() + " - " + httpEx.getResponseBodyAsString());
-        } catch (Exception e) {
-            System.err.println("An unexpected error occurred while sending voice SMS: " + e.getMessage());
         }
     }
 
@@ -268,7 +205,6 @@ public class OtpService {
 
     private String getEncrypted(String plainText) {
         if (plainText == null) throw new IllegalArgumentException("Input text cannot be null");
-
         Key saltKey = new SecretKeySpec(saltValue.getBytes(), algorithm);
         try {
             Cipher cipher = Cipher.getInstance(algorithm);
@@ -279,5 +215,4 @@ public class OtpService {
             throw new RuntimeException("Failed to encrypt data", e);
         }
     }
-
 }

@@ -123,19 +123,9 @@ public class AdminActionService {
                 }
                 allUserDTOs.add(dto);
             }
-            return ResponseEntity.ok(BaseApiResponseAdminPanel.builder()
-                    .status(AppConstants.STATUS_OK)
-                    .success(AppConstants.SUCCESS)
-                    .message(AppConstants.SUCCESS_MESSAGE)
-                    .pending(pending)
-                    .approved(approved)
-                    .rejected(rejected)
-                    .blocked(blocked)
-                    .totalData(totalData)
-                    .totalPage(totalPage)
-                    .data(allUserDTOs)
-                    .build());
-
+            return ResponseEntity.ok(BaseApiResponseAdminPanel.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE)
+                    .pending(pending).approved(approved).rejected(rejected)
+                    .blocked(blocked).totalData(totalData).totalPage(totalPage).data(allUserDTOs).build());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
                     BaseApiResponseAdminPanel.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.EXCEPTIONS+ e.getMessage()).data(null).build());

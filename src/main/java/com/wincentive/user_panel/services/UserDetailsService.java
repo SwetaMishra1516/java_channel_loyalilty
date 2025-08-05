@@ -9,6 +9,7 @@ import com.wincentive.user_panel.requestDto.UpdateUserStatusRequest;
 import com.wincentive.user_panel.responseDTO.*;
 import com.wincentive.user_panel.write_repo.BusinessInformationRepository;
 import com.wincentive.user_panel.write_repo.UserKycDocumentsRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +26,7 @@ public class UserDetailsService {
 
     private final UserKycDocumentsRepository userKycDocumentsRepository;
 
+    @Transactional
     public ResponseEntity<BaseApiResponse> getUserDetails(String decryptedJson) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
@@ -33,16 +35,12 @@ public class UserDetailsService {
 
             Optional<UsersData> userOpt = usersDataRepository.findById(userId);
             if (!userOpt.isPresent()) {
-                return ResponseEntity.ok(BaseApiResponse.builder()
-                        .status(AppConstants.STATUS_BAD)
-                        .success(AppConstants.FAILURE)
-                        .message(AppConstants.USER_NOT_FOUND)
-                        .data(null)
-                        .build());
+                return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_BAD).success(AppConstants.FAILURE).message(AppConstants.USER_NOT_FOUND).data(null).build());
             }
 
             UsersData user = userOpt.get();
             BusinessInformation businessInfo = businessInformationRepository.findTopByUserId(userId);
+            System.out.println("businessInfo == " + businessInfo);
             UserKycDocuments kycDocs = userKycDocumentsRepository.findTopByUserId(userId);
 
             PersonalDetailsResponseDto userDto = PersonalDetailsResponseDto.builder()

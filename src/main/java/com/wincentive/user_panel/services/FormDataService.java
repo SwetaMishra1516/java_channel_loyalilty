@@ -61,10 +61,13 @@ public class FormDataService {
             }
         }
         usersDataRepository.save(userData);
-        businessInfo.setUserId(userData.getAutoId());
+
+        businessInfo.setUser(userData);
         businessInfoRepository.save(businessInfo);
-        kycDocuments.setUserId(userData.getAutoId());
+
+        kycDocuments.setUser(userData);
         kycRepository.save(kycDocuments);
+
         for (DynamicFormValue dynamicFormValue : dynamicFormValueList) {
             dynamicFormValue.setUser(userData);
         }
@@ -74,9 +77,7 @@ public class FormDataService {
     private void setFieldValueByColumnName(Object targetObject, String columnName, String value) {
         try {
             Field field = Arrays.stream(targetObject.getClass().getDeclaredFields())
-                    .filter(f -> f.getName().equals(columnName)) // ✅ case-sensitive, exact match
-                    .findFirst()
-                    .orElse(null);
+                    .filter(f -> f.getName().equals(columnName)).findFirst().orElse(null);
 
             if (field == null) {
                 System.err.println("Field not found: " + columnName + " in class: " + targetObject.getClass().getSimpleName());
@@ -99,10 +100,8 @@ public class FormDataService {
             } else {
                 System.err.println("Unsupported field type: " + fieldType.getName() + " for column: " + columnName);
             }
-            System.out.println("✅ Field set: " + columnName + " = " + value + " on " + targetObject.getClass().getSimpleName());
         } catch (Exception e) {
             System.err.println("❌ Failed to set field: " + columnName + " => " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
