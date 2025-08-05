@@ -15,4 +15,6 @@ public class UserKycDocumentsDto {
     private String aadharBackImage;
     private String kycPanType;
     private String panCardImage;
+    private String kycGSTType;
+    private String gstCertificate;
 }

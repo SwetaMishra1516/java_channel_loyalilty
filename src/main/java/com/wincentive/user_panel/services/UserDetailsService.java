@@ -68,7 +68,6 @@ public class UserDetailsService {
                         .gstNumber(businessInfo.getGstNumber())
                         .distributorCode(businessInfo.getDistributorCode())
                         .distributorName(businessInfo.getDistributorName())
-                        .gstCertificate(businessInfo.getGstCertificate())
                         .shopImage(businessInfo.getShopImage())
                         .userId(businessInfo.getUserId())
                         .zone(businessInfo.getZone())
@@ -85,11 +84,16 @@ public class UserDetailsService {
                         .aadharFrontImage(kycDocs.getAadharFrontImage())
                         .aadharBackImage(kycDocs.getAadharBackImage())
                         .panCardImage(kycDocs.getPanCardImage())
+                        .gstCertificate(businessInfo != null ? businessInfo.getGstCertificate() : null)
                         .kycAadharType("Aadhaar Card")
                         .kycPanType("PAN")
+                        .kycGSTType("GST card")
                         .build();
             }
-            RequestHistoryDto requestHistoryDto = RequestHistoryDto.builder().dateOfRequest(user.getCreatedDate()).dateOfApproval(user.getApprovedDate()).approvedBy(user.getApprovedBy()).build();
+            RequestHistoryDto requestHistoryDto = RequestHistoryDto.builder().dateOfRequest(user.getCreatedDate())
+                    .dateOfApproval(user.getApprovedDate()).approvedBy(user.getApprovedBy())
+                    .dateOfRejection(user.getRejectionDate()).rejectionReason(user.getRejectReason()).rejectedBy(user.getRejectedBy())
+                    .build();
             GetUserDetailsResponse response = GetUserDetailsResponse.builder().personalDetails(userDto).shopInformation(businessDto).kycDetails(kycDto).requestHistory(requestHistoryDto).build();
             return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(response).build());
         } catch (Exception e) {

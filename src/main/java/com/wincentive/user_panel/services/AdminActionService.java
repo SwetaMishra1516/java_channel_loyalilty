@@ -86,7 +86,23 @@ public class AdminActionService {
                                     user.getStatus().toString().equals(userStatusStr);
                         }
                         return match;
-                    }).sorted(Comparator.comparing(UsersData::getAutoId).reversed()).toList();
+//                    }).sorted(Comparator.comparing(UsersData::getAutoId).reversed()).toList();
+            }).sorted((u1, u2) -> {
+                if ("2".equals(userStatusStr)) {
+                    // Sort by Rejection Date (latest first)
+                    Date d1 = u1.getRejectionDate();
+                    Date d2 = u2.getRejectionDate();
+                    return Comparator.nullsLast(Comparator.<Date>naturalOrder()).reversed().compare(d1, d2);
+                } else if ("1".equals(userStatusStr)) {
+                    // Sort by Approved Date (latest first)
+                    Date d1 = u1.getApprovedDate();
+                    Date d2 = u2.getApprovedDate();
+                    return Comparator.nullsLast(Comparator.<Date>naturalOrder()).reversed().compare(d1, d2);
+                } else {
+                    // Default sort by ID (latest first)
+                    return u2.getAutoId().compareTo(u1.getAutoId());
+                }
+            }).toList();
 
             int totalData = filteredUsers.size();
             int totalPage = (int) Math.ceil((double) totalData / size);

@@ -12,7 +12,8 @@ import java.util.List;
 public interface UsersDataRepository extends JpaRepository<UsersData, Long> {
     @Query(value = "SELECT b.distributorCode AS distributorCode, " +
             "u.mobileNumber AS mobileNumber, " +
-            "b.shopName AS shopName " +
+            "b.shopName AS shopName, " +
+            "b.addressLine1 AS shopAddress " +
             "FROM users_data u " +
             "JOIN business_information b ON b.userId = u.autoId " +
             "WHERE b.distributorCode LIKE %:query% " +

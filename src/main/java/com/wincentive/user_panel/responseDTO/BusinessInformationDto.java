@@ -17,7 +17,6 @@ public class BusinessInformationDto {
     private String gstNumber;
     private String distributorCode;
     private String distributorName;
-    private String gstCertificate;
     private String shopImage;
     private Long userId;
     private String zone;
