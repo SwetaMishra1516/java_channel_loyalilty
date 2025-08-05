@@ -14,7 +14,6 @@ public class BusinessInformationDto {
     private String pinCode;
     private String state;
     private String city;
-    private String gstNumber;
     private String distributorCode;
     private String distributorName;
     private String shopImage;

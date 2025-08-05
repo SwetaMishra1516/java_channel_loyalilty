@@ -17,4 +17,5 @@ public class UserKycDocumentsDto {
     private String panCardImage;
     private String kycGSTType;
     private String gstCertificate;
+    private String kycGSTNumber;
 }
