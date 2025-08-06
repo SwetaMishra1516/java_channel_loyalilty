@@ -1,0 +1,1 @@
+ 2javaXhrIsrc/main/java/com/wincentive/user_panel/write_repo/UserOtpRepository.java

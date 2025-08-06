@@ -29,7 +29,7 @@ public class PinCodeService {
             PinCodeRequest requestDTO = objectMapper.readValue(decryptedJson, PinCodeRequest.class);
             String pinCode = requestDTO.getPinCode();
             if (pinCode == null || pinCode.isEmpty() || !pinCode.matches("\\d{6}")) {
-                return ResponseEntity.badRequest().body(BaseApiResponse.builder().status(AppConstants.STATUS_BAD).success(AppConstants.FAILURE).message(AppConstants.DIGIT_PIN_CODE).data(null).build());
+                return ResponseEntity.badRequest().body(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.FAILURE).message(AppConstants.DIGIT_PIN_CODE).data(null).build());
             }
             String url = pinCodeApiUrl + pinCode;
             HttpHeaders headers = new HttpHeaders();

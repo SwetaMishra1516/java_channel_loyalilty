@@ -8,6 +8,7 @@ class WinCentiveApplicationTests {
 
 	@Test
 	void contextLoads() {
+		System.out.println(" // ");
 	}
 
 }

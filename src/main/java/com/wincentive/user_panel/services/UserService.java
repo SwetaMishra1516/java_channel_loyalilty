@@ -9,9 +9,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class UserService {
-
     private final UsersDataRepository userDataRepository;
-
     public List<DealerSearchResponse> searchDealerUnified(String searchText) {
         return userDataRepository.searchDealers(searchText);
     }

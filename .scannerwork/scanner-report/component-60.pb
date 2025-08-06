@@ -1,0 +1,1 @@
+< 2javaXhrRsrc/main/java/com/wincentive/user_panel/response_dto/FooterSectionResponseDTO.java

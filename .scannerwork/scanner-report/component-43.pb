@@ -1,0 +1,1 @@
++ 2javaXhr>src/main/java/com/wincentive/user_panel/models/FooterItem.java

@@ -13,8 +13,6 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
@@ -25,10 +23,8 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 public class OtpService {
-
     private final UserOtpRepository userOtpRepository;
     private final RestTemplate restTemplate;
-
     @Value("${email.sms.api.url}")
     private String apiUrlEmail;
     @Value("${email.voiceSms.api.url}")
@@ -115,33 +111,14 @@ public class OtpService {
         }
     }
 
+    private static final Random RANDOM = new Random();
+
     public String generateAndSaveOtp(OtpRequest request) {
-        int otpInt = new Random().nextInt(900000) + 100000;
+        int otpInt = RANDOM.nextInt(900000) + 100000;
         String otp = String.valueOf(otpInt);
         UserOtp userOtp = UserOtp.builder().otp(Integer.parseInt(otp)).status(1).description(AppConstants.REGISTRATION_OTP).expiryDate(LocalDateTime.now().plusMinutes(3)).resend(0).mobileNumber(request.getMobileNumber()).build();
         userOtpRepository.save(userOtp);
         return otp;
-    }
-
-    public void sendEmail(String toEmail, String otp) {
-        try {
-            MailerRequest mailer = new MailerRequest();
-            mailer.setTo(Collections.singletonList(toEmail));
-            mailer.setCc(Collections.singletonList(""));
-            mailer.setBcc(Collections.singletonList(""));
-            mailer.setSubject(AppConstants.EMAIL_SUBJECT);
-            mailer.setMessage("Dear User, " + otp + " is your verification code for registration to your WinCentive App.");
-            EmailRequest emailRequest = new EmailRequest();
-            emailRequest.setSesMailers(Collections.singletonList(mailer));
-            emailRequest.setProjectId(clientId);
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.add("x-api-key", senderId);
-            HttpEntity<EmailRequest> requestEntity = new HttpEntity<>(emailRequest, headers);
-            restTemplate.postForObject(emailApiUrl, requestEntity, String.class);
-        } catch (HttpClientErrorException | HttpServerErrorException httpEx) {
-            System.err.println("HTTP error while sending email: " + httpEx.getStatusCode() + " - " + httpEx.getResponseBodyAsString());
-        }
     }
 
     public void sendSms(SmsOtpRequest smsRequest) {

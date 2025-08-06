@@ -1,0 +1,1 @@
+ 2javaXhrEsrc/main/java/com/wincentive/user_panel/configurations/AppConfig.java
