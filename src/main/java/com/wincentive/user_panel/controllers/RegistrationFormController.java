@@ -3,8 +3,8 @@ package com.wincentive.user_panel.controllers;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.user_panel.configurations.EncryptDecrypt;
 import com.wincentive.user_panel.constants.AppConstants;
-import com.wincentive.user_panel.responseDTO.*;
-import com.wincentive.user_panel.requestDto.*;
+import com.wincentive.user_panel.response_dto.*;
+import com.wincentive.user_panel.request_dto.*;
 import com.wincentive.user_panel.services.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
@@ -92,7 +92,7 @@ public class RegistrationFormController {
     }
 
     @PostMapping(AppConstants.DEALER_SEARCH)
-    public ResponseEntity<BaseApiResponse> dealerSearch(@RequestBody Map<String, String> requestBody){
+    public ResponseEntity<BaseApiResponse> dealerSearch(@RequestBody Map<String, String> requestBody) {
         try {
             String checksum = requestBody.get(AppConstants.CHECKSUM);
             String decryptedJson = encryptDecrypt.decryptText(checksum);
@@ -102,7 +102,9 @@ public class RegistrationFormController {
                 throw new IllegalArgumentException(AppConstants.MISSING_DEALER_SEARCH_TEXT);
             }
             List<DealerSearchResponse> dealerSearchResponses = userService.searchDealerUnified(body.getSearchText());
-            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(dealerSearchResponses != null ? dealerSearchResponses : AppConstants.NO_DATA_FOUND).build());
+            boolean hasData = dealerSearchResponses != null && !dealerSearchResponses.isEmpty();
+            String message = hasData ? AppConstants.SUCCESS_MESSAGE : AppConstants.NO_DATA;
+            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(message).data(hasData ? dealerSearchResponses : null).build());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).data(null).build());
         }

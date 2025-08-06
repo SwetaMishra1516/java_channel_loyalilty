@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.models.StateZoneData;
 import com.wincentive.user_panel.read_repo.StateZoneDataRepo;
-import com.wincentive.user_panel.requestDto.PinCodeRequest;
-import com.wincentive.user_panel.responseDTO.BaseApiResponse;
+import com.wincentive.user_panel.request_dto.PinCodeRequest;
+import com.wincentive.user_panel.response_dto.BaseApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
@@ -28,8 +28,8 @@ public class PinCodeService {
             ObjectMapper objectMapper = new ObjectMapper();
             PinCodeRequest requestDTO = objectMapper.readValue(decryptedJson, PinCodeRequest.class);
             String pinCode = requestDTO.getPinCode();
-            if (pinCode == null || pinCode.isEmpty()) {
-                return ResponseEntity.badRequest().body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.MISSING_PIN).data(null).build());
+            if (pinCode == null || pinCode.isEmpty() || !pinCode.matches("\\d{6}")) {
+                return ResponseEntity.badRequest().body(BaseApiResponse.builder().status(AppConstants.STATUS_BAD).success(AppConstants.FAILURE).message(AppConstants.DIGIT_PIN_CODE).data(null).build());
             }
             String url = pinCodeApiUrl + pinCode;
             HttpHeaders headers = new HttpHeaders();
@@ -56,7 +56,7 @@ public class PinCodeService {
                     return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.FETCH_LOCATION).data(locationData).build());
                 }
             }
-            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.NO_PIN_CODE).data(null).build());
+            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.FAILURE).message(AppConstants.NO_PIN_CODE).data(null).build());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.EXCEPTIONS + e.getMessage()).data(null).build());
         }

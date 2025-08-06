@@ -4,9 +4,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.models.UserOtp;
-import com.wincentive.user_panel.responseDTO.BaseApiResponse;
+import com.wincentive.user_panel.response_dto.BaseApiResponse;
 import com.wincentive.user_panel.write_repo.UserOtpRepository;
-import com.wincentive.user_panel.requestDto.*;
+import com.wincentive.user_panel.request_dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -63,9 +63,9 @@ public class OtpService {
 
             if ("7009561961".equals(request.getMobileNumber()) && "0".equals(request.getSendOtp())) {
                 if ("123456".equals(request.getVerifyOtp())) {
-                    return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message("Static OTP verified successfully").data(null).build();
+                    return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_VERIFIED).build();
                 } else {
-                    return BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message("Invalid OTP").data(null).build();
+                    return BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.NOT_OTP).build();
                 }
             }
             if ("7009561961".equals(request.getMobileNumber()) &&
@@ -73,7 +73,7 @@ public class OtpService {
                 if ("2".equals(request.getSendOtp())) {
                     updateResendFlag(request.getMobileNumber());
                 }
-                return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message("OTP sent successfully").data(null).build();
+                return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_SUCCESS).build();
             }
             if ("0".equals(request.getSendOtp())) {
                 return verifyOtp(request.getMobileNumber(), request.getVerifyOtp());
@@ -90,9 +90,9 @@ public class OtpService {
                 CallOtpRequest voiceRequest = new CallOtpRequest(request.getMobileNumber(), smsUniqueId, country_code, otp);
                 this.sendVoiceSms(voiceRequest);
             }
-            return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_SUCCESS).data(null).build();
+            return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_SUCCESS).build();
         } catch (Exception e) {
-            return BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).data(null).build();
+            return BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).build();
         }
     }
 

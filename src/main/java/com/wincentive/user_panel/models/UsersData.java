@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
+import org.hibernate.annotations.UpdateTimestamp;
 import java.util.Date;
 
 @Entity
@@ -44,4 +45,9 @@ public class UsersData extends BaseEntity{
     @Temporal(TemporalType.TIMESTAMP)
     private Date rejectionDate;
     private String rejectedBy;
+    private String actionBy;
+    private String actionReason;
+    @UpdateTimestamp
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date actionDate;
 }

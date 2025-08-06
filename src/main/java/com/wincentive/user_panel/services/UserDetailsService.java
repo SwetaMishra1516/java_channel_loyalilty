@@ -3,10 +3,11 @@ package com.wincentive.user_panel.services;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.models.*;
+import com.wincentive.user_panel.write_repo.UserActivityAnalyticsRepository;
 import com.wincentive.user_panel.write_repo.UsersDataRepository;
-import com.wincentive.user_panel.requestDto.GetUserDetailsRequest;
-import com.wincentive.user_panel.requestDto.UpdateUserStatusRequest;
-import com.wincentive.user_panel.responseDTO.*;
+import com.wincentive.user_panel.request_dto.GetUserDetailsRequest;
+import com.wincentive.user_panel.request_dto.UpdateUserStatusRequest;
+import com.wincentive.user_panel.response_dto.*;
 import com.wincentive.user_panel.write_repo.BusinessInformationRepository;
 import com.wincentive.user_panel.write_repo.UserKycDocumentsRepository;
 import jakarta.transaction.Transactional;
@@ -21,10 +22,9 @@ import java.util.*;
 public class UserDetailsService {
 
     private final UsersDataRepository usersDataRepository;
-
     private final BusinessInformationRepository businessInformationRepository;
-
     private final UserKycDocumentsRepository userKycDocumentsRepository;
+    private final UserActivityAnalyticsRepository userActivityAnalyticsRepository;
 
     @Transactional
     public ResponseEntity<BaseApiResponse> getUserDetails(String decryptedJson) {
@@ -44,20 +44,17 @@ public class UserDetailsService {
             UserKycDocuments kycDocs = userKycDocumentsRepository.findTopByUserId(userId);
 
             PersonalDetailsResponseDto userDto = PersonalDetailsResponseDto.builder()
-                    .autoId(user.getAutoId())
                     .firstName(user.getFirstName())
                     .middleName(user.getMiddleName())
                     .lastName(user.getLastName())
                     .email(user.getEmail())
                     .mobileNumber(user.getMobileNumber())
                     .profilePicture(user.getProfilePicture())
-                    .status(user.getStatus())
                     .build();
 
             BusinessInformationDto businessDto = null;
             if (businessInfo != null) {
                 businessDto = BusinessInformationDto.builder()
-                        .autoId(businessInfo.getAutoId())
                         .shopName(businessInfo.getShopName())
                         .ownershipType(businessInfo.getOwnershipType())
                         .addressLine1(businessInfo.getAddressLine1())
@@ -68,16 +65,12 @@ public class UserDetailsService {
                         .distributorCode(businessInfo.getDistributorCode())
                         .distributorName(businessInfo.getDistributorName())
                         .shopImage(businessInfo.getShopImage())
-                        .userId(businessInfo.getUserId())
-                        .zone(businessInfo.getZone())
                         .build();
             }
 
             UserKycDocumentsDto kycDto = null;
             if (kycDocs != null) {
                 kycDto = UserKycDocumentsDto.builder()
-                        .autoId(kycDocs.getAutoId())
-                        .userId(kycDocs.getUserId())
                         .aadharCardNumber(kycDocs.getAadharCardNumber())
                         .panCardNumber(kycDocs.getPanCardNumber())
                         .aadharFrontImage(kycDocs.getAadharFrontImage())
@@ -87,12 +80,14 @@ public class UserDetailsService {
                         .kycGSTNumber(businessInfo != null ? businessInfo.getGstNumber() : null)
                         .kycAadharType("Aadhaar Card")
                         .kycPanType("PAN")
-                        .kycGSTType("GST card")
+                        .kycGSTType("GST Number")
                         .build();
             }
+
             RequestHistoryDto requestHistoryDto = RequestHistoryDto.builder().dateOfRequest(user.getCreatedDate())
-                    .dateOfApproval(user.getApprovedDate()).approvedBy(user.getApprovedBy())
-                    .dateOfRejection(user.getRejectionDate()).rejectionReason(user.getRejectReason()).rejectedBy(user.getRejectedBy())
+                    .actionDate(user.getActionDate())
+                    .actionReason(user.getActionReason())
+                    .actionBy(user.getActionBy())
                     .build();
             GetUserDetailsResponse response = GetUserDetailsResponse.builder().personalDetails(userDto).shopInformation(businessDto).kycDetails(kycDto).requestHistory(requestHistoryDto).build();
             return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(response).build());
@@ -102,6 +97,7 @@ public class UserDetailsService {
         }
     }
 
+    @Transactional
     public ResponseEntity<BaseApiResponse> updateUserStatus(UpdateUserStatusRequest request) {
         List<Long> userIds = request.getUniqueIds();
 
@@ -131,27 +127,31 @@ public class UserDetailsService {
                         user.setStatus(request.getStatus());
                         user.setUpdatedDate(new Date());
                         user.setUpdatedBy(request.getAdminID());
-                        if (request.getStatus() == 2 && request.getRejectReason() != null) {
-                            user.setRejectReason(request.getRejectReason());
-                            user.setRejectionDate(new Date());
-                            user.setRejectedBy("Rudra");
-                        } else {
-                            user.setRejectReason(null);
-                            user.setRejectionDate(null);
-                            user.setRejectedBy(null);
-                        }
-                        if (request.getStatus() == 1) {
-                            user.setApprovedDate(new Date());
-                            user.setApprovedBy("Rudra");
-                        } else {
-                            user.setApprovedDate(null);
-                            user.setApprovedBy(null);
-                        }
 
                         usersDataRepository.save(user);
                         updatedCount++;
-                    }
 
+                        if (request.getStatus() == 1 || request.getStatus() == 2 || request.getStatus() == 3) {
+                            user.setActionBy("Rudra");
+                            user.setActionDate(new Date());
+                            user.setActionReason(request.getReason());
+                            usersDataRepository.save(user);
+                            UserActivityAnalytics activity = new UserActivityAnalytics();
+                            activity.setUserId(user.getAutoId());
+                            activity.setActionBy("Rudra");
+                            activity.setActionDate(new Date());
+                            activity.setActionReason(request.getReason());
+                            String actionName;
+                            switch (request.getStatus()) {
+                                case 1: actionName = "APPROVED"; break;
+                                case 2: actionName = "REJECTED"; break;
+                                case 3: actionName = "BLOCKED"; break;
+                                default: actionName = "UPDATED";
+                            }
+                            activity.setActionName(actionName);
+                            userActivityAnalyticsRepository.save(activity);
+                        }
+                    }
                 }
             }
             String statusMsg;
@@ -162,10 +162,8 @@ public class UserDetailsService {
                 case 3: statusMsg = AppConstants.BLOCKED; break;
                 default: statusMsg = AppConstants.UPDATED; break;
             }
-
             return ResponseEntity.ok(new BaseApiResponse(AppConstants.STATUS_OK, AppConstants.SUCCESS, statusMsg, null));
         }
         return ResponseEntity.badRequest().body(new BaseApiResponse(AppConstants.STATUS_BAD, AppConstants.FAILURE, AppConstants.INVALID_OTP, null));
     }
-
 }

@@ -1,7 +1,7 @@
 package com.wincentive.user_panel.services;
 
 import com.wincentive.user_panel.write_repo.UsersDataRepository;
-import com.wincentive.user_panel.responseDTO.DealerSearchResponse;
+import com.wincentive.user_panel.response_dto.DealerSearchResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;

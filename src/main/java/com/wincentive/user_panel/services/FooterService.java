@@ -2,8 +2,8 @@ package com.wincentive.user_panel.services;
 
 import com.wincentive.user_panel.models.FooterSection;
 import com.wincentive.user_panel.read_repo.FooterSectionRepository;
-import com.wincentive.user_panel.responseDTO.FooterItemResponse;
-import com.wincentive.user_panel.responseDTO.FooterSectionResponseDTO;
+import com.wincentive.user_panel.response_dto.FooterItemResponse;
+import com.wincentive.user_panel.response_dto.FooterSectionResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;

@@ -1,7 +1,7 @@
 package com.wincentive.user_panel.services;
 
-import com.wincentive.user_panel.requestDto.FormFieldRequest;
-import com.wincentive.user_panel.requestDto.InstructionFormRequest;
+import com.wincentive.user_panel.request_dto.FormFieldRequest;
+import com.wincentive.user_panel.request_dto.InstructionFormRequest;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;

@@ -3,7 +3,7 @@ package com.wincentive.user_panel.controllers;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.user_panel.constants.AppConstants;
-import com.wincentive.user_panel.responseDTO.BaseApiResponse;
+import com.wincentive.user_panel.response_dto.BaseApiResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.*;
