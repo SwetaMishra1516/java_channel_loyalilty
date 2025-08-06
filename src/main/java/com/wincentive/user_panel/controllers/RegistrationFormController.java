@@ -34,6 +34,11 @@ public class RegistrationFormController {
             String decryptedJson = encryptDecrypt.decryptText(checksum);
             ObjectMapper mapper = new ObjectMapper();
             InstructionPageRequest body = mapper.readValue(decryptedJson, InstructionPageRequest.class);
+            if (body.getUserType() == null || body.getUserType().trim().isEmpty()) {
+                throw new IllegalArgumentException(AppConstants.MISSING_USER_TYPE);
+            }else if (!body.getUserType().trim().matches("\\d+")) {
+                throw new IllegalArgumentException(AppConstants.INVALID_USER_TYPE);
+            }
             int status = 1;
             String instruction = pageInstructionService.getMainInstructionByUserTypeAndStatus(body.getUserType(), status);
             InstructionResponse response = new InstructionResponse(instruction != null ? instruction : AppConstants.NO_DATA_FOUND);
@@ -52,8 +57,13 @@ public class RegistrationFormController {
             InstructionPageRequest request = mapper.readValue(decryptedJson, InstructionPageRequest.class);
             if (request.getUserType() == null || request.getUserType().trim().isEmpty()) {
                 throw new IllegalArgumentException(AppConstants.MISSING_USER_TYPE);
+            }else if (!request.getUserType().trim().matches("\\d+")) {
+                throw new IllegalArgumentException(AppConstants.INVALID_USER_TYPE);
             }
             List<FormTypeResponse> data = instructionFormService.getFormTypesByUserType(request.getUserType());
+            if (data.isEmpty()) {
+                return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.NO_DATA).build());
+            }
             return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(data).build());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).data(null).build());
@@ -113,15 +123,11 @@ public class RegistrationFormController {
     @PostMapping(AppConstants.GET_FOOTER)
     public ResponseEntity<BaseApiResponse> getFooter(@RequestBody Map<String, String> requestBody) {
         try {
-            String checksum = requestBody.get(AppConstants.CHECKSUM);
-            String decryptedJson = encryptDecrypt.decryptText(checksum);
-            ObjectMapper mapper = new ObjectMapper();
-            FooterPageRequest body = mapper.readValue(decryptedJson, FooterPageRequest.class);
-            if (body.getStatus() == null || body.getStatus().trim().isEmpty()) {
-                throw new IllegalArgumentException(AppConstants.STATUS_MISSING);
-            }
             List<FooterSectionResponseDTO> footer = footerService.getActiveFooter();
-            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.FETCH_SUCCESS).data(footer.isEmpty() ? AppConstants.NO_FOOTER : footer).build());
+            if (footer == null || footer.isEmpty()) {
+                return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.NO_DATA).data(null).build());
+            }
+            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.FETCH_SUCCESS).data(footer).build());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).data(null).build());
         }

@@ -66,7 +66,6 @@ public class AdminActionService {
                 if (search != null && !search.isEmpty()) {
                     boolean firstNameMatch = user.getFirstName() != null &&
                             user.getFirstName().toLowerCase().contains(search.toLowerCase());
-
                     boolean mobileMatch = user.getMobileNumber() != null &&
                             user.getMobileNumber().contains(search);
                     Optional<BusinessInformation> businessOpt = businessInformationRepository.findByUserId(user.getAutoId());
@@ -83,12 +82,12 @@ public class AdminActionService {
                         return match;
             }).sorted((u1, u2) -> {
                 if ("2".equals(userStatusStr)) {
-                    Date d1 = u1.getRejectionDate();
-                    Date d2 = u2.getRejectionDate();
+                    Date d1 = u1.getActionDate();
+                    Date d2 = u2.getActionDate();
                     return Comparator.nullsLast(Comparator.<Date>naturalOrder()).reversed().compare(d1, d2);
                 } else if ("1".equals(userStatusStr)) {
-                    Date d1 = u1.getApprovedDate();
-                    Date d2 = u2.getApprovedDate();
+                    Date d1 = u1.getActionDate();
+                    Date d2 = u2.getActionDate();
                     return Comparator.nullsLast(Comparator.<Date>naturalOrder()).reversed().compare(d1, d2);
                 } else {
                     return u2.getAutoId().compareTo(u1.getAutoId());
@@ -97,7 +96,7 @@ public class AdminActionService {
 
             int totalData = filteredUsers.size();
             if (totalData == 0) {
-                BaseApiResponse response = new BaseApiResponse(AppConstants.STATUS_OK, AppConstants.SUCCESS, "No data found" , null);
+                BaseApiResponse response = new BaseApiResponse(AppConstants.STATUS_OK, AppConstants.SUCCESS, AppConstants.NO_DATA , null);
                 return new ResponseEntity(response, HttpStatus.OK);
             }
             int totalPage = (int) Math.ceil((double) totalData / size);
@@ -114,10 +113,9 @@ public class AdminActionService {
                 dto.setMobileNumber(user.getMobileNumber() != null ? user.getMobileNumber() : " ");
                 dto.setUniqueId(user.getAutoId());
                 dto.setRegistrationDate(user.getCreatedDate());
-                dto.setApprovedDate(user.getApprovedDate());
-                dto.setApprovedBy(user.getApprovedBy() != null ? user.getApprovedBy() : " ");
-                dto.setRejectionDate(user.getRejectionDate());
-                dto.setRejectedBy(user.getRejectedBy() != null ? user.getRejectedBy() : " ");
+                dto.setActionBy(user.getActionBy());
+                dto.setActionReason(user.getActionReason());
+                dto.setActionDate(user.getActionDate());
 
                 Optional<BusinessInformation> businessOpt = businessInformationRepository.findByUserId(user.getAutoId());
                 if (businessOpt.isPresent()) {

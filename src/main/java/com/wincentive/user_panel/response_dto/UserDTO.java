@@ -20,9 +20,7 @@ public class UserDTO {
     private String ownershipType;
     private String distributorCode;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
-    private Date approvedDate;
-    private String approvedBy;
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
-    private Date rejectionDate;
-    private String rejectedBy;
+    private Date actionDate;
+    private String actionReason;
+    private String actionBy;
 }

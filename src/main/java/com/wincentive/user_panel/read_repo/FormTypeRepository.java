@@ -7,5 +7,5 @@ import java.util.List;
 
 @Repository
 public interface FormTypeRepository extends JpaRepository<DynamicFormType, Long> {
-    List<DynamicFormType> findByUserType(String userType);
+    List<DynamicFormType> findByUserTypeAndStatus(String userType , Integer status);
 }

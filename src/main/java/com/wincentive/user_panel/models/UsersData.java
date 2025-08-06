@@ -38,13 +38,6 @@ public class UsersData extends BaseEntity{
     @JoinColumn(name = "registerBy", referencedColumnName = "autoId", foreignKey = @ForeignKey(name = "fk_registered_by"))
     private UsersData registeredBy;
     private Boolean isWhatApp;
-    private String rejectReason;
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date approvedDate;
-    private String approvedBy;
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date rejectionDate;
-    private String rejectedBy;
     private String actionBy;
     private String actionReason;
     @UpdateTimestamp

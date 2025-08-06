@@ -13,14 +13,15 @@ public interface UsersDataRepository extends JpaRepository<UsersData, Long> {
     @Query(value = "SELECT b.distributorCode AS distributorCode, " +
             "u.mobileNumber AS mobileNumber, " +
             "b.shopName AS shopName, " +
-            "b.addressLine1 AS shopAddress " +
+            "b.distributorName AS distributorName " +
             "FROM users_data u " +
             "JOIN business_information b ON b.userId = u.autoId " +
             "WHERE b.distributorCode LIKE %:query% " +
             "OR u.firstName LIKE %:query% " +
             "OR u.mobileNumber LIKE %:query% " +
             "OR b.addressLine1 LIKE %:query% " +
-            "OR b.shopName LIKE %:query%",
+            "OR b.shopName LIKE %:query%" +
+            " OR b.distributorName LIKE %:query% " ,
             nativeQuery = true)
     List<DealerSearchResponse> searchDealers(@Param("query") String query);
     List<UsersData> findByUserType(Integer userType);

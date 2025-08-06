@@ -40,8 +40,11 @@ public class UserDetailsService {
 
             UsersData user = userOpt.get();
             BusinessInformation businessInfo = businessInformationRepository.findTopByUserId(userId);
-            System.out.println("businessInfo == " + businessInfo);
             UserKycDocuments kycDocs = userKycDocumentsRepository.findTopByUserId(userId);
+
+            Optional<UserActivityAnalytics> latestBlockedActionOpt = userActivityAnalyticsRepository.findTopByUserIdAndActionNameOrderByActionDateDesc(userId, "BLOCKED");
+
+            Date dateOfApproval = latestBlockedActionOpt.map(UserActivityAnalytics::getActionDate).orElse(null);
 
             PersonalDetailsResponseDto userDto = PersonalDetailsResponseDto.builder()
                     .firstName(user.getFirstName())
@@ -88,6 +91,7 @@ public class UserDetailsService {
                     .actionDate(user.getActionDate())
                     .actionReason(user.getActionReason())
                     .actionBy(user.getActionBy())
+                    .dateOfApproval(dateOfApproval)
                     .build();
             GetUserDetailsResponse response = GetUserDetailsResponse.builder().personalDetails(userDto).shopInformation(businessDto).kycDetails(kycDto).requestHistory(requestHistoryDto).build();
             return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(response).build());

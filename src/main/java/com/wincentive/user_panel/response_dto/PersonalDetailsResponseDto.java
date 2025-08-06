@@ -12,5 +12,4 @@ public class PersonalDetailsResponseDto {
     private String email;
     private String mobileNumber;
     private String profilePicture;
-    private Integer status;
 }

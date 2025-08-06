@@ -11,5 +11,5 @@ public class DealerSearchResponse {
     private String distributorCode;
     private String mobileNumber;
     private String shopName;
-    private String shopAddress;
+    private String distributorName;
 }

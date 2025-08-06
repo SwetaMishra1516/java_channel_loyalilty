@@ -11,5 +11,4 @@ import lombok.NoArgsConstructor;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class FooterPageRequest  extends CommonRequest  {
     private String userType;
-    private String status;
 }

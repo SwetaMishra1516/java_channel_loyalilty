@@ -20,7 +20,7 @@ public class InstructionFormService {
     private final ObjectMapper objectMapper;
 
     public List<FormTypeResponse> getFormTypesByUserType(String userType) {
-        List<DynamicFormType> formTypes = formTypeRepository.findByUserType(userType);
+        List<DynamicFormType> formTypes = formTypeRepository.findByUserTypeAndStatus(userType , 1);
         List<FormTypeResponse> responseList = new ArrayList<>();
 
         for (DynamicFormType formType : formTypes) {

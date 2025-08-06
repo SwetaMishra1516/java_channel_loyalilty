@@ -23,13 +23,11 @@ public class AppConstants {
     public static final String SAVE_SUCCESS = "Your registration request is sent for approval.";
     public static final String ERROR_PREFIX = "Error: ";
     public static final String MISSING_USER_TYPE = "userType is missing";
-    public static final String MISSING_DEALER_SEARCH_TEXT = "please serach the dealer";
+    public static final String MISSING_DEALER_SEARCH_TEXT = "please enter distributorName or shopName or mobileNumber to find data";
     public static final String FETCH_SUCCESS = "Footer fetched successfully";
-    public static final String NO_FOOTER = "No active footer found";
-    public static final String STATUS_MISSING = "Status is missing";
     public static final String CREATED_DATA = "Create Data SuccessFully";
     public static final String RETURN_STATUS = "External API returned status: ";
-    public static final String NO_PIN_CODE = "No data found for given pinCode";
+    public static final String NO_PIN_CODE = "No District found for given pinCode";
     public static final String FETCH_LOCATION = "Fetched location successfully";
     public static final String EXCEPTIONS = "Exception: ";
     public static final String WENT_WRONG = "Something went wrong";
@@ -51,6 +49,7 @@ public class AppConstants {
     public static final String REGISTRATION_OTP = "WinCentive App Registration Otp";
     public static final String NO_DATA = "No data found";
     public static final String DIGIT_PIN_CODE = "Invalid Pin Code. Please enter a valid 6-digit pin code.";
+    public static final String INVALID_USER_TYPE = "Invalid user type";
 
     public static final String STATUS_OK = "200";
     public static final String STATUS_BAD = "400";
