@@ -22,7 +22,7 @@ public class AppConstants {
     public static final String MISSING_USER_TYPE = "userType is missing";
     public static final String MISSING_DEALER_SEARCH_TEXT = "please enter distributorName or shopName or mobileNumber to find data";
     public static final String FETCH_SUCCESS = "Footer fetched successfully";
-    public static final String CREATED_DATA = "Create Data SuccessFully";
+    public static final String CREATED_DATA = "File Uploaded SuccessFully";
     public static final String RETURN_STATUS = "External API returned status: ";
     public static final String NO_PIN_CODE = "No District found for given pinCode";
     public static final String FETCH_LOCATION = "Fetched location successfully";
