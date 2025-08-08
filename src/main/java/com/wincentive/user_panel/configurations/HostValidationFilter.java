@@ -19,6 +19,8 @@ public class HostValidationFilter extends OncePerRequestFilter {
 
         String hostHeader = request.getHeader("Host");
         String originHeader = request.getHeader("Origin");
+        System.out.println("Origin: " + request.getHeader("Origin"));
+        System.out.println("Host: " + request.getHeader("Host"));
 
         boolean validHost = hostHeader != null && ALLOWED_HOSTS.stream().anyMatch(hostHeader::contains);
         boolean validOrigin = originHeader != null && ALLOWED_HOSTS.stream().anyMatch(originHeader::contains);
@@ -27,6 +29,15 @@ public class HostValidationFilter extends OncePerRequestFilter {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "Forbidden Host/Origin");
             return;
         }
+        // ✅ Set Content Security Policy (CSP) Header
+        response.setHeader("Content-Security-Policy",
+                "default-src 'self'; " +
+                        "script-src 'self' 'unsafe-inline' https://benepik.in https://benepik.org; " +
+                        "style-src 'self' 'unsafe-inline'; " +
+                        "img-src 'self' data:; " +
+                        "connect-src 'self' https://benepik.in https://benepik.org http://localhost:4200; " +
+                        "frame-ancestors 'none'; " +
+                        "base-uri 'self';");
 
         filterChain.doFilter(request, response);
     }

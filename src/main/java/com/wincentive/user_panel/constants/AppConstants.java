@@ -39,7 +39,7 @@ public class AppConstants {
     public static final String INVALID_USER_TYPE = "Invalid user type";
     public static final String VALUE = "value";
     public static final String MESSAGE = "message";
-    public static final String HEALTHY_MESSAGE = "I'm healthy project \uD83C\uDF89";
+    public static final String HEALTHY_MESSAGE = "I'm healthy project of User Panel ---  \uD83C\uDF89";
 
     public static final String STATUS_OK = "200";
     public static final String STATUS_BAD = "400";
