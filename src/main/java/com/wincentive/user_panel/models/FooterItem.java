@@ -15,11 +15,11 @@ public class FooterItem extends BaseEntity {
     private FooterSection section;
     @Column(name = "itemLabel", length = 255)
     private String itemLabel;
-    @Column(name = "itemType", columnDefinition = "ENUM('link', 'text', 'image', 'icon', 'email', 'phone')")
+    @Column(name = "itemType", columnDefinition = "VARCHAR(20)")
     private String itemType;
     @Column(name = "itemValue", columnDefinition = "TEXT")
     private String itemValue;
     private Integer displayOrder;
-    @Column(name = "status", columnDefinition = "TINYINT COMMENT '0: Inactive, 1: active'")
+    @Column(name = "status", columnDefinition = "TINYINT COMMENT '0: Inactive, 1: Active'")
     private Integer status;
 }
