@@ -14,7 +14,8 @@ public class HostValidationFilter extends OncePerRequestFilter {
 
     private static final Set<String> ALLOWED_HOSTS = Set.of(
             "benepik.in", "benepik.org", "benepik.co.in",
-            "localhost:8080", "localhost:4200");
+            "localhost:8080", "localhost:4200"
+    );
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -26,18 +27,20 @@ public class HostValidationFilter extends OncePerRequestFilter {
         System.out.println("Origin: " + originHeader);
         System.out.println("Host: " + hostHeader);
 
-        boolean validHost = hostHeader != null && ALLOWED_HOSTS.stream().anyMatch(hostHeader::contains);
+        // ✅ Exact match only (no contains to avoid spoofing)
+        boolean validHost = hostHeader != null && ALLOWED_HOSTS.contains(hostHeader);
 
-        // ✅ Allow Origin: null only for localhost (for dev purpose)
-        boolean validOrigin = originHeader == null
-                || ALLOWED_HOSTS.stream().anyMatch(originHeader::contains)
-                || "null".equals(originHeader);
+        // ✅ Handle Origin: null only for localhost in dev
+        boolean isLocalhost = hostHeader != null && hostHeader.contains("localhost");
+        boolean validOrigin = originHeader == null ? isLocalhost :
+                ALLOWED_HOSTS.stream().anyMatch(originHeader::contains);
 
         if (!validHost || !validOrigin) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "Forbidden Host/Origin");
             return;
         }
 
+        // ✅ Only set CSP here (not CORS)
         response.setHeader("Content-Security-Policy",
                 "default-src 'self'; " +
                         "script-src 'self' 'unsafe-inline' https://benepik.in https://benepik.org; " +
@@ -50,3 +53,4 @@ public class HostValidationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 }
+

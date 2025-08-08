@@ -8,7 +8,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebConfig {
 
-    private static final String[] ALLOWED_ORIGINS = {"https://benepik.in", "https://benepik.org", "https://benepik.co.in", "http://localhost:4200", "http://localhost:8080"};
+    private static final String[] ALLOWED_ORIGINS = {
+            "https://benepik.in", "https://benepik.org", "https://benepik.co.in",
+            "http://localhost:4200", "http://localhost:8080"
+    };
 
     @Bean
     public WebMvcConfigurer corsConfigurer() {
