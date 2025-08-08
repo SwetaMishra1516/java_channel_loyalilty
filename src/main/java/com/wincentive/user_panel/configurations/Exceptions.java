@@ -12,4 +12,26 @@ public class Exceptions {
             super(message, cause);
         }
     }
+    public static class FieldAssignmentException extends RuntimeException {
+        public FieldAssignmentException(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
+    public static class EncryptionException extends RuntimeException {
+        public EncryptionException(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
+    private Exceptions(){
+
+    }
+    public static class ExternalServiceCallException extends RuntimeException {
+        public ExternalServiceCallException(String message) {
+            super(message);
+        }
+
+        public ExternalServiceCallException(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
 }

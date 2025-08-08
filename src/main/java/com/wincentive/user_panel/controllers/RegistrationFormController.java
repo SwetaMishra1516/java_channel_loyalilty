@@ -11,7 +11,6 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
-@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping(AppConstants.BASE_API)
 @RequiredArgsConstructor
@@ -26,6 +25,11 @@ public class RegistrationFormController {
     private final FooterService footerService;
     private final PinCodeService pincodeService;
     private final DynamicFormValidator dynamicFormValidator;
+
+    @GetMapping(AppConstants.HEALTH_CHECK)
+    public String healthCheck() {
+        return AppConstants.HEALTHY_MESSAGE;
+    }
 
     @PostMapping(AppConstants.GET_INSTRUCTIONS)
     public ResponseEntity<BaseApiResponse> getInstructions(@RequestBody Map<String, String> requestBody) {
@@ -113,7 +117,7 @@ public class RegistrationFormController {
             }
             List<DealerSearchResponse> dealerSearchResponses = userService.searchDealerUnified(body.getSearchText());
             boolean hasData = dealerSearchResponses != null && !dealerSearchResponses.isEmpty();
-            String message = hasData ? AppConstants.SUCCESS_MESSAGE : AppConstants.NO_DATA;
+            String message = hasData ? AppConstants.SUCCESS_MESSAGE : AppConstants.NO_DEALER;
             return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(message).data(hasData ? dealerSearchResponses : null).build());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).data(null).build());

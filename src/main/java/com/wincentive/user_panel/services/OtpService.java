@@ -2,6 +2,7 @@ package com.wincentive.user_panel.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wincentive.user_panel.configurations.Exceptions;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.models.UserOtp;
 import com.wincentive.user_panel.response_dto.BaseApiResponse;
@@ -64,8 +65,7 @@ public class OtpService {
                     return BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.NOT_OTP).build();
                 }
             }
-            if ("7009561961".equals(request.getMobileNumber()) &&
-                    ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp()))) {
+            if ("7009561961".equals(request.getMobileNumber()) && ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp()))) {
                 if ("2".equals(request.getSendOtp())) {
                     updateResendFlag(request.getMobileNumber());
                 }
@@ -107,7 +107,7 @@ public class OtpService {
             userOtpRepository.save(latestOtp);
             return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_VERIFIED).data(null).build();
         } else {
-            return BaseApiResponse.builder().status(AppConstants.STATUS_BAD).success(AppConstants.FAILURE).message(AppConstants.OTP_FAILED).data(null).build();
+            return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.FAILURE).message(AppConstants.OTP_FAILED).data(null).build();
         }
     }
 
@@ -134,10 +134,9 @@ public class OtpService {
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.add("Header", senderId);
             HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
-            System.out.println(" SMS requestEntity == " + requestEntity);
             restTemplate.postForObject(apiUrlEmail, requestEntity, String.class);
         } catch (JsonProcessingException e) {
-            System.err.println("JSON processing failed in sendSms(): " + e.getMessage());
+            throw new Exceptions.DecryptionException("Failed in Sending Sms ", e);
         }
     }
 
@@ -155,11 +154,9 @@ public class OtpService {
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.add("Header", senderId);
             HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
-            System.out.println(" requestEntity voice == " + requestEntity);
-            String response = restTemplate.postForObject(apiUrlVoiceSms, requestEntity, String.class);
-            System.out.println(" response Voice = " + response);
+            restTemplate.postForObject(apiUrlVoiceSms, requestEntity, String.class);
         } catch (JsonProcessingException e) {
-            System.err.println("JSON processing failed: " + e.getMessage());
+            throw new Exceptions.DecryptionException("Failed in Sending Voice Sms ", e);
         }
     }
 
@@ -189,7 +186,7 @@ public class OtpService {
             byte[] encodedValue = cipher.doFinal(plainText.getBytes());
             return Base64.getEncoder().encodeToString(encodedValue);
         } catch (Exception e) {
-            throw new RuntimeException("Failed to encrypt data", e);
+            throw new Exceptions.EncryptionException("Failed to encrypt data", e);
         }
     }
 }

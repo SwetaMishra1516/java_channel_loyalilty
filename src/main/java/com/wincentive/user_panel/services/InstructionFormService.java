@@ -30,13 +30,13 @@ public class InstructionFormService {
                 Map<String, Object> validationMap = null;
                 Map<String, Object> visibilityMap = null;
                 try {
-                    String rules = field.getValidationRules();
-                    String ruless = field.getVisibilityRules();
-                    if (rules != null && !rules.trim().isEmpty()) {
-                        validationMap = objectMapper.readValue(rules, Map.class);
+                    String validationRules = field.getValidationRules();
+                    String visibilityRules = field.getVisibilityRules();
+                    if (validationRules != null && !validationRules.trim().isEmpty()) {
+                        validationMap = objectMapper.readValue(validationRules, Map.class);
                     }
-                    if (ruless != null && !ruless.trim().isEmpty()) {
-                        visibilityMap = objectMapper.readValue(ruless, Map.class);
+                    if (visibilityRules != null && !visibilityRules.trim().isEmpty()) {
+                        visibilityMap = objectMapper.readValue(visibilityRules, Map.class);
                     }
                 } catch (Exception e) {
                     validationMap = new HashMap<>();

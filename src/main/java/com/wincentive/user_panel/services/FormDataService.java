@@ -1,5 +1,6 @@
 package com.wincentive.user_panel.services;
 
+import com.wincentive.user_panel.configurations.Exceptions;
 import com.wincentive.user_panel.models.*;
 import com.wincentive.user_panel.write_repo.BusinessInformationRepository;
 import com.wincentive.user_panel.write_repo.FormValueRepository;
@@ -77,11 +78,12 @@ public class FormDataService {
     private void setFieldValueByColumnName(Object targetObject, String columnName, String value) {
         try {
             Field field = Arrays.stream(targetObject.getClass().getDeclaredFields())
-                    .filter(f -> f.getName().equals(columnName)).findFirst().orElse(null);
+                    .filter(f -> f.getName().equals(columnName))
+                    .findFirst()
+                    .orElse(null);
 
             if (field == null) {
-                System.err.println("Field not found: " + columnName + " in class: " + targetObject.getClass().getSimpleName());
-                return;
+                throw new Exceptions.FieldAssignmentException("Field not found: " + columnName + " in class: " + targetObject.getClass().getSimpleName(), null);
             }
 
             field.setAccessible(true);
@@ -98,10 +100,10 @@ public class FormDataService {
             } else if (fieldType == Boolean.class || fieldType == boolean.class) {
                 field.set(targetObject, Boolean.parseBoolean(value));
             } else {
-                System.err.println("Unsupported field type: " + fieldType.getName() + " for column: " + columnName);
+                throw new Exceptions.FieldAssignmentException("Unsupported field type: " + fieldType.getName() + " for column: " + columnName, null);
             }
         } catch (Exception e) {
-            System.err.println("❌ Failed to set field: " + columnName + " => " + e.getMessage());
+            throw new Exceptions.FieldAssignmentException("❌ Failed to set field: " + columnName, e);
         }
     }
 

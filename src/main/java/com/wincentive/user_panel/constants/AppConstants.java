@@ -4,6 +4,7 @@ public class AppConstants {
 
     public static final String BASE_API = "/channelLoyality";
 
+    public static final String HEALTH_CHECK = "/healthcheck";
     public static final String GET_INSTRUCTIONS = "/getInstructions";
     public static final String GET_FORM_DATA = "/getFormDataByUserType";
     public static final String SEND_OTP = "/sendOtp";
@@ -16,7 +17,7 @@ public class AppConstants {
     public static final String SUCCESS_MESSAGE = "Successfully Fetched";
     public static final String OTP_SUCCESS = "OTP sent successfully";
     public static final String OTP_VERIFIED = "Your OTP is verified, thank you";
-    public static final String OTP_FAILED = "Invalid or expired OTP";
+    public static final String OTP_FAILED = "Invalid OTP";
     public static final String SAVE_SUCCESS = "Your registration request is sent for approval.";
     public static final String ERROR_PREFIX = "Error: ";
     public static final String MISSING_USER_TYPE = "userType is missing";
@@ -33,10 +34,12 @@ public class AppConstants {
     public static final String VALIDATION_FAILED = "Validation failed";
     public static final String REGISTRATION_OTP = "WinCentive App Registration Otp";
     public static final String NO_DATA = "No data found";
+    public static final String NO_DEALER = "No dealer found";
     public static final String DIGIT_PIN_CODE = "Invalid Pin Code. Please enter a valid 6-digit pin code.";
     public static final String INVALID_USER_TYPE = "Invalid user type";
     public static final String VALUE = "value";
     public static final String MESSAGE = "message";
+    public static final String HEALTHY_MESSAGE = "I'm healthy project \uD83C\uDF89";
 
     public static final String STATUS_OK = "200";
     public static final String STATUS_BAD = "400";

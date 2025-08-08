@@ -2,6 +2,7 @@ package com.wincentive.user_panel.controllers;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wincentive.user_panel.configurations.Exceptions;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.response_dto.BaseApiResponse;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,7 +22,6 @@ import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 
-@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping(AppConstants.BASE_API)
 public class FileUploadController {
@@ -57,7 +57,7 @@ public class FileUploadController {
             byte[] encodedValue = cipher.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
             return Base64.getEncoder().encodeToString(encodedValue);
         } catch (Exception e) {
-            throw new RuntimeException("Failed to encrypt data", e);
+            throw new Exceptions.EncryptionException("Failed to encrypt data", e);
         }
     }
 
@@ -112,7 +112,7 @@ public class FileUploadController {
 
                 return new ResponseEntity<>(baseApiResponse, HttpStatus.OK);
             } else {
-                throw new RuntimeException(AppConstants.RETURN_STATUS + response.getStatusCode());
+                throw new Exceptions.ExternalServiceCallException(AppConstants.RETURN_STATUS + response.getStatusCode());
             }
         } catch (Exception e) {
             BaseApiResponse baseApiResponse = new BaseApiResponse();

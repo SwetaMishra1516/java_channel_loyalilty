@@ -20,7 +20,8 @@ public class FooterService {
             FooterSectionResponseDTO sectionDTO = new FooterSectionResponseDTO();
             sectionDTO.setSectionName(section.getSectionName());
             sectionDTO.setDisplayOrder(section.getDisplayOrder());
-            List<FooterItemResponse> itemDTOs = section.getItems().stream().filter(item -> item.getStatus() != null && item.getStatus() == 1).map(item -> {
+            List<FooterItemResponse> itemDTOs = section.getItems().stream()
+                    .filter(item -> item.getStatus() != null && item.getStatus() == 1).map(item -> {
                         FooterItemResponse itemDTO = new FooterItemResponse();
                         itemDTO.setItemLabel(item.getItemLabel());
                         itemDTO.setItemType(item.getItemType());
