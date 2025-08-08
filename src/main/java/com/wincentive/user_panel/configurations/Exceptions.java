@@ -29,9 +29,5 @@ public class Exceptions {
         public ExternalServiceCallException(String message) {
             super(message);
         }
-
-        public ExternalServiceCallException(String message, Throwable cause) {
-            super(message, cause);
-        }
     }
 }
