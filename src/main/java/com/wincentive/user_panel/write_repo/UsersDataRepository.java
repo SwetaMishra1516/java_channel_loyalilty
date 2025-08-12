@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Repository
 public interface UsersDataRepository extends JpaRepository<UsersData, Long> {
@@ -25,5 +27,18 @@ public interface UsersDataRepository extends JpaRepository<UsersData, Long> {
             "OR b.distributorName LIKE %:query%)",
             nativeQuery = true)
     List<DealerSearchResponse> searchDealers(@Param("query") String query);
+
+    Optional<UsersData> findByMobileNumber(String mobileNumber);
+
+    @Query(value = """
+        SELECT u.*, b.*, k.* 
+        FROM users_data u
+        LEFT JOIN business_information b 
+            ON u.autoId = b.userId
+        LEFT JOIN user_kyc_documents k 
+            ON u.autoId = k.userId
+        WHERE u.mobileNumber = :mobileNumber
+    """, nativeQuery = true)
+    Map<String, Object> findFullUserDataByMobile(@Param("mobileNumber") String mobileNumber);
 
 }

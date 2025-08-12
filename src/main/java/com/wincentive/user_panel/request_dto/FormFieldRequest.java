@@ -23,6 +23,6 @@ public class FormFieldRequest {
     private int sequence;
     private Object fieldValue;
     private String heading;
-    private Boolean isEdit;
+    private String isEdit;
     private String saveColumnName;
 }

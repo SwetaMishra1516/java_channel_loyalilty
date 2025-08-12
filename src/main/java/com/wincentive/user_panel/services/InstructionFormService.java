@@ -27,8 +27,8 @@ public class InstructionFormService {
             List<DynamicFormField> fields = formFieldRepository.findByTypeIdAndStatus(formType.getAutoId().intValue() , 1);
 
             List<FormFieldResponse> fieldResponses = fields.stream().map(field -> {
-                Map<String, Object> validationMap = null;
-                Map<String, Object> visibilityMap = null;
+                Map<String, Object> validationMap = new HashMap<>();
+                Map<String, Object> visibilityMap = new HashMap<>();
                 try {
                     String validationRules = field.getValidationRules();
                     String visibilityRules = field.getVisibilityRules();
@@ -39,8 +39,8 @@ public class InstructionFormService {
                         visibilityMap = objectMapper.readValue(visibilityRules, Map.class);
                     }
                 } catch (Exception e) {
-                    validationMap = new HashMap<>();
-                    visibilityMap = new HashMap<>();
+//                    return e.getMessage();
+                    System.out.println(" //");
                 }
                 return FormFieldResponse.builder()
                         .autoId(field.getAutoId())

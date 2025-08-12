@@ -27,11 +27,41 @@ public class FormDataService {
     public void saveDynamicFormData(List<InstructionFormRequest> formList) {
         UsersData userData = new UsersData();
         userData.setStatus(0);
+
         BusinessInformation businessInfo = new BusinessInformation();
         UserKycDocuments kycDocuments = new UserKycDocuments();
-
         List<DynamicFormValue> dynamicFormValueList = new ArrayList<>();
 
+        String mobileNumberFromRequest = null;
+
+        // Step 1: First loop to get mobile number from formList
+        for (InstructionFormRequest form : formList) {
+            for (FormFieldRequest field : form.getFields()) {
+                if ("mobileNumber".equalsIgnoreCase(field.getSaveColumnName())) {
+                    mobileNumberFromRequest = String.valueOf(field.getFieldValue());
+                    break;
+                }
+            }
+            if (mobileNumberFromRequest != null) break;
+        }
+
+        // Step 2: Check if user exists with same mobile number
+        UsersData existingUser = null;
+        if (mobileNumberFromRequest != null) {
+            existingUser = usersDataRepository.findByMobileNumber(mobileNumberFromRequest).orElse(null);
+        }
+
+        Long existingUserId = null;
+        boolean isUpdateFlow = false;
+
+        if (existingUser != null && existingUser.getStatus() == 2) {
+            existingUserId = existingUser.getAutoId();
+            isUpdateFlow = true;
+            userData = existingUser; // We'll update this record
+            userData.setStatus(0);   // Update status to 0
+        }
+
+        // Step 3: Process form data
         for (InstructionFormRequest form : formList) {
             if (form.getUserType() != null) {
                 setFieldValueByColumnName(userData, "userType", form.getUserType());
@@ -53,7 +83,11 @@ public class FormDataService {
                         setFieldValueByColumnName(kycDocuments, columnName, value);
                         break;
                     case "4": // dynamic_form_values
-                        DynamicFormValue dynamicFormValue = DynamicFormValue.builder().fieldValues(value).formFieldId(field.getAutoId()).formTypeId(Long.valueOf(field.getFormShowType())).build();
+                        DynamicFormValue dynamicFormValue = DynamicFormValue.builder()
+                                .fieldValues(value)
+                                .formFieldId(field.getAutoId())
+                                .formTypeId(Long.valueOf(field.getFormShowType()))
+                                .build();
                         dynamicFormValueList.add(dynamicFormValue);
                         break;
                     default:
@@ -61,12 +95,28 @@ public class FormDataService {
                 }
             }
         }
+
+        // Step 4: Save or update user_data
         usersDataRepository.save(userData);
 
+        // Step 5: Set relationship and save/update other tables
         businessInfo.setUser(userData);
-        businessInfoRepository.save(businessInfo);
-
         kycDocuments.setUser(userData);
+
+        if (isUpdateFlow) {
+            // Update existing related data (business_info & kyc_docs)
+            BusinessInformation existingBiz = businessInfoRepository.findByUserAutoId(existingUserId).orElse(null);
+            if (existingBiz != null) {
+                businessInfo.setAutoId(existingBiz.getAutoId());
+            }
+
+            UserKycDocuments existingKyc = kycRepository.findByUserAutoId(existingUserId).orElse(null);
+            if (existingKyc != null) {
+                kycDocuments.setAutoId(existingKyc.getAutoId());
+            }
+        }
+
+        businessInfoRepository.save(businessInfo);
         kycRepository.save(kycDocuments);
 
         for (DynamicFormValue dynamicFormValue : dynamicFormValueList) {

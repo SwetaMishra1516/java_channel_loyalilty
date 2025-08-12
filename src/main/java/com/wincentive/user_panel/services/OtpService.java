@@ -5,9 +5,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.user_panel.configurations.Exceptions;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.models.UserOtp;
+import com.wincentive.user_panel.models.UsersData;
 import com.wincentive.user_panel.response_dto.BaseApiResponse;
+import com.wincentive.user_panel.response_dto.FormFieldResponse;
+import com.wincentive.user_panel.response_dto.FormTypeResponse;
 import com.wincentive.user_panel.write_repo.UserOtpRepository;
 import com.wincentive.user_panel.request_dto.*;
+import com.wincentive.user_panel.write_repo.UsersDataRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -26,6 +30,8 @@ import java.util.*;
 public class OtpService {
     private final UserOtpRepository userOtpRepository;
     private final RestTemplate restTemplate;
+    private final UsersDataRepository usersDataRepository;
+    private final InstructionFormService instructionFormService;
     @Value("${email.sms.api.url}")
     private String apiUrlEmail;
     @Value("${email.voiceSms.api.url}")
@@ -53,11 +59,142 @@ public class OtpService {
     @Value("${sms.uniqueId}")
     private String smsUniqueId;
 
+    ObjectMapper objectMapper = new ObjectMapper();
+
     public BaseApiResponse handleOtpRequest(String decryptedJson) {
         ObjectMapper mapper = new ObjectMapper();
         try {
             OtpRequest request = mapper.readValue(decryptedJson, OtpRequest.class);
 
+            // ✅ Check user status first
+            Optional<UsersData> existingUser = usersDataRepository.findByMobileNumber(request.getMobileNumber());
+            if (existingUser.isPresent()) {
+                Integer status = existingUser.get().getStatus();
+                if (status != null) {
+                    if (status == 1) {
+                        return BaseApiResponse.builder()
+                                .status(AppConstants.STATUS_OK)
+                                .success(AppConstants.SUCCESS)
+                                .message("Your registration is already approved , Kindly login ")
+                                .flag(1) // ✅ here
+                                .build();
+                    }
+                    if (status == 0) {
+                        return BaseApiResponse.builder()
+                                .status(AppConstants.STATUS_OK)
+                                .success(AppConstants.SUCCESS)
+                                .message("Your registration is already in the pending status , kindly wait for the approval ")
+                                .flag(1) // ✅ here
+                                .build();
+                    }
+                    if (status == 3) {
+                        return BaseApiResponse.builder()
+                                .status(AppConstants.STATUS_OK)
+                                .success(AppConstants.SUCCESS)
+                                .message("Your account has been limited. Please contact your distributor or sales representative for assistance ")
+                                .flag(1) // ✅ here
+                                .build();
+                    }
+                    else if (status == 2) {
+                        String userType = String.valueOf(existingUser.get().getUserType());
+
+                        // OTP send phase
+                        if ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp())) {
+                            String otp = this.generateAndSaveOtp(request);
+                            if ("2".equals(request.getSendOtp())) {
+                                updateResendFlag(request.getMobileNumber());
+                            }
+                            SmsOtpRequest smsRequest = this.buildSmsRequest(request.getMobileNumber(), otp);
+                            this.sendSms(smsRequest);
+
+                            if ("1".equals(request.getCall())) {
+                                CallOtpRequest voiceRequest = new CallOtpRequest(
+                                        request.getMobileNumber(),
+                                        smsUniqueId,
+                                        country_code,
+                                        otp
+                                );
+                                this.sendVoiceSms(voiceRequest);
+                            }
+
+                            return BaseApiResponse.builder()
+                                    .status(AppConstants.STATUS_OK)
+                                    .success(AppConstants.SUCCESS)
+                                    .message(AppConstants.OTP_SUCCESS)
+                                    .flag(0) // ✅ here
+                                    .build();
+                        }
+
+                        // OTP verify phase
+                        if ("0".equals(request.getSendOtp())) {
+                            BaseApiResponse otpVerifyResponse = verifyOtp(request.getMobileNumber(), request.getVerifyOtp());
+
+                            if (Integer.valueOf(AppConstants.SUCCESS).equals(otpVerifyResponse.getSuccess())) {
+                                // Fetch DB data
+                                Map<String, Object> userDataMap = usersDataRepository.findFullUserDataByMobile(request.getMobileNumber());
+
+                                // Get form structure
+                                List<FormTypeResponse> formTypes = instructionFormService.getFormTypesByUserType(userType);
+
+                                for (FormTypeResponse formType : formTypes) {
+                                    for (FormFieldResponse field : formType.getFields()) {
+                                        String columnName = field.getSaveColumnName();
+                                        if (columnName != null && !columnName.trim().isEmpty()) {
+                                            Object value = userDataMap.get(columnName);
+                                            if (value != null) {
+                                                field.setFieldValue(value.toString());
+                                            }
+                                        }
+
+                                        // ✅ Special case for mobileNumber
+                                        if ("mobileNumber".equalsIgnoreCase(columnName)) {
+                                            try {
+                                                Object visibilityObj = field.getVisibilityRules();
+                                                if (visibilityObj != null) {
+                                                    // Agar already Map hai to direct cast karo
+                                                    Map<String, Object> visibilityMap;
+
+                                                    if (visibilityObj instanceof String) {
+                                                        // String to Map convert
+                                                        visibilityMap = objectMapper.readValue((String) visibilityObj, Map.class);
+                                                    } else {
+                                                        // Already Map
+                                                        visibilityMap = (Map<String, Object>) visibilityObj;
+                                                    }
+
+                                                    // Update "disabled" value
+                                                    Map<String, Object> disabledMap = (Map<String, Object>) visibilityMap.get("disabled");
+                                                    if (disabledMap != null) {
+                                                        disabledMap.put("value", true);
+                                                    }
+
+                                                    // Wapas Map set karo (String nahi)
+                                                    field.setVisibilityRules(visibilityMap);
+                                                }
+                                            } catch (Exception e) {
+                                                e.printStackTrace();
+                                            }
+                                        }
+                                    }
+                                }
+                                return BaseApiResponse.builder()
+                                        .status(AppConstants.STATUS_OK)
+                                        .success(AppConstants.SUCCESS)
+                                        .message("You are already registered , please check your already submitted data !! ")
+                                        .flag(2) // ✅ here
+                                        .data(formTypes)
+                                        .build();
+                            } else {
+                                // Agar OTP galat hai
+                                return otpVerifyResponse;
+                            }
+                        }
+                    }
+
+                }
+            }
+
+            // ✅ Continue with your original OTP logic
             if ("7009561961".equals(request.getMobileNumber()) && "0".equals(request.getSendOtp())) {
                 if ("123456".equals(request.getVerifyOtp())) {
                     return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_VERIFIED).build();
@@ -87,6 +224,7 @@ public class OtpService {
                 this.sendVoiceSms(voiceRequest);
             }
             return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_SUCCESS).build();
+
         } catch (Exception e) {
             return BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).build();
         }
@@ -134,7 +272,9 @@ public class OtpService {
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.add("Header", senderId);
             HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
-            restTemplate.postForObject(apiUrlEmail, requestEntity, String.class);
+            System.out.println(" requestEntity SMS = " + requestEntity);
+            String response = restTemplate.postForObject(apiUrlEmail, requestEntity, String.class);
+            System.out.println(" response = " + response);
         } catch (JsonProcessingException e) {
             throw new Exceptions.DecryptionException("Failed in Sending Sms ", e);
         }

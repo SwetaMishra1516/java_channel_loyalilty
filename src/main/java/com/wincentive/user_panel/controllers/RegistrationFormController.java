@@ -11,6 +11,7 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
+@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping(AppConstants.BASE_API)
 @RequiredArgsConstructor

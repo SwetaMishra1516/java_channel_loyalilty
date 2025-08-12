@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class OtpRequest extends CommonRequest {
+    private String userType;
     private String sendOtp;
     private String verifyOtp;
     private String call;

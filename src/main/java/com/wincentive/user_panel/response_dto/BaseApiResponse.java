@@ -16,4 +16,6 @@ public class BaseApiResponse {
     private String message;
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Object data;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer flag;
 }
