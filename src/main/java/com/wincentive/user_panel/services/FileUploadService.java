@@ -2,7 +2,7 @@ package com.wincentive.user_panel.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.wincentive.user_panel.configurations.Exceptions;
+import com.wincentive.user_panel.utilities.Exceptions;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.response_dto.BaseApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +19,7 @@ import javax.crypto.spec.SecretKeySpec;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
@@ -51,11 +52,13 @@ public class FileUploadService {
     private final RestTemplate restTemplate;
 
     public BaseApiResponse uploadFiles(List<MultipartFile> myList, String uniqueId) {
+        List<File> tempFiles = new ArrayList<>();
+
         try {
             if (uniqueId == null) {
                 uniqueId = awsUniqueId;
             }
-            String jsonPayload = "{\"uniqueId\": \"" + uniqueId + "\"}";
+            String jsonPayload = String.format("{\"uniqueId\": \"%s\"}", uniqueId);
             String encryptedClientData = getEncrypted(jsonPayload);
 
             HttpHeaders headers = new HttpHeaders();
@@ -71,6 +74,7 @@ public class FileUploadService {
                     File tempFile = File.createTempFile("upload", multipartFile.getOriginalFilename());
                     multipartFile.transferTo(tempFile);
                     body.add("list", new FileSystemResource(tempFile));
+                    tempFiles.add(tempFile);
                 }
             }
 
@@ -87,6 +91,12 @@ public class FileUploadService {
             }
         } catch (Exception e) {
             return BaseApiResponse.builder().message(e.getMessage()).status(AppConstants.STATUS_BAD).success(AppConstants.FAILURE).build();
+        } finally {
+            for (File file : tempFiles) {
+                if (file.exists()) {
+                    file.delete();
+                }
+            }
         }
     }
 

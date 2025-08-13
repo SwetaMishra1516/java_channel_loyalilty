@@ -32,4 +32,7 @@ public class DynamicFormField extends BaseEntity{
     @Column(columnDefinition = "TEXT")
     private String fieldValue;
     private String isEditable;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "typeId", referencedColumnName = "autoId", insertable = false, updatable = false)
+    private DynamicFormType formType;
 }

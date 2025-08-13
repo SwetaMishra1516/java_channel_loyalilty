@@ -2,6 +2,7 @@ package com.wincentive.user_panel.models;
 
 import jakarta.persistence.*;
 import lombok.*;
+import java.util.List;
 
 @Entity
 @Table(name = "dynamic_form_type")
@@ -22,4 +23,6 @@ public class DynamicFormType extends BaseEntity{
     private String descriptions;
     @Column(length = 50)
     private String userType;
+    @OneToMany(mappedBy = "formType", fetch = FetchType.LAZY)
+    private List<DynamicFormField> fields;
 }

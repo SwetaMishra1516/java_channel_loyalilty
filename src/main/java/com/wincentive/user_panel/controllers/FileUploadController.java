@@ -19,7 +19,11 @@ public class FileUploadController {
 
     @PostMapping(AppConstants.FILE_UPLOAD)
     public ResponseEntity<BaseApiResponse> uploadOnS3(@RequestParam(value = "file", required = false) List<MultipartFile> myList, @RequestParam(value = "uniqueId", required = false) String uniqueId) {
-        BaseApiResponse response = fileUploadService.uploadFiles(myList, uniqueId);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        try {
+            BaseApiResponse uploadedData = fileUploadService.uploadFiles(myList, uniqueId);
+            return ResponseEntity.ok(uploadedData);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message("Error while uploading files: " + e.getMessage()).build());
+        }
     }
 }

@@ -1,6 +1,6 @@
 package com.wincentive.user_panel.services;
 
-import com.wincentive.user_panel.configurations.Exceptions;
+import com.wincentive.user_panel.utilities.Exceptions;
 import com.wincentive.user_panel.models.*;
 import com.wincentive.user_panel.write_repo.BusinessInformationRepository;
 import com.wincentive.user_panel.write_repo.FormValueRepository;
@@ -12,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -127,34 +126,23 @@ public class FormDataService {
 
     private void setFieldValueByColumnName(Object targetObject, String columnName, String value) {
         try {
-            Field field = Arrays.stream(targetObject.getClass().getDeclaredFields())
-                    .filter(f -> f.getName().equals(columnName))
-                    .findFirst()
-                    .orElse(null);
-
-            if (field == null) {
-                throw new Exceptions.FieldAssignmentException("Field not found: " + columnName + " in class: " + targetObject.getClass().getSimpleName(), null);
-            }
-
+            Field field = targetObject.getClass().getDeclaredField(columnName);
             field.setAccessible(true);
-            Class<?> fieldType = field.getType();
-
-            if (fieldType == String.class) {
-                field.set(targetObject, value);
-            } else if (fieldType == Byte.class || fieldType == byte.class) {
-                field.set(targetObject, Byte.parseByte(value));
-            } else if (fieldType == Long.class || fieldType == long.class) {
-                field.set(targetObject, Long.parseLong(value));
-            } else if (fieldType == Integer.class || fieldType == int.class) {
-                field.set(targetObject, Integer.parseInt(value));
-            } else if (fieldType == Boolean.class || fieldType == boolean.class) {
-                field.set(targetObject, Boolean.parseBoolean(value));
-            } else {
-                throw new Exceptions.FieldAssignmentException("Unsupported field type: " + fieldType.getName() + " for column: " + columnName, null);
-            }
+            field.set(targetObject, parseValue(field.getType(), value));
+        } catch (NoSuchFieldException e) {
+            throw new Exceptions.FieldAssignmentException("Field not found: " + columnName, e);
         } catch (Exception e) {
-            throw new Exceptions.FieldAssignmentException("❌ Failed to set field: " + columnName, e);
+            throw new Exceptions.FieldAssignmentException(":x: Failed to set field: " + columnName, e);
         }
+    }
+
+    private Object parseValue(Class<?> type, String value) {
+        if (type == String.class) return value;
+        if (type == Integer.class || type == int.class) return Integer.parseInt(value);
+        if (type == Long.class || type == long.class) return Long.parseLong(value);
+        if (type == Byte.class || type == byte.class) return Byte.parseByte(value);
+        if (type == Boolean.class || type == boolean.class) return Boolean.parseBoolean(value);
+        throw new IllegalArgumentException("Unsupported type: " + type.getName());
     }
 
 }

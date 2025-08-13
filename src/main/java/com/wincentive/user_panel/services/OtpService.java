@@ -2,7 +2,7 @@ package com.wincentive.user_panel.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.wincentive.user_panel.configurations.Exceptions;
+import com.wincentive.user_panel.utilities.Exceptions;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.models.UserOtp;
 import com.wincentive.user_panel.models.UsersData;
@@ -61,44 +61,23 @@ public class OtpService {
 
     ObjectMapper objectMapper = new ObjectMapper();
 
-    public BaseApiResponse handleOtpRequest(String decryptedJson) {
-        ObjectMapper mapper = new ObjectMapper();
+    public BaseApiResponse handleOtpRequest(OtpRequest request) {
         try {
-            OtpRequest request = mapper.readValue(decryptedJson, OtpRequest.class);
-
-            // ✅ Check user status first
             Optional<UsersData> existingUser = usersDataRepository.findByMobileNumber(request.getMobileNumber());
             if (existingUser.isPresent()) {
                 Integer status = existingUser.get().getStatus();
                 if (status != null) {
                     if (status == 1) {
-                        return BaseApiResponse.builder()
-                                .status(AppConstants.STATUS_OK)
-                                .success(AppConstants.SUCCESS)
-                                .message("Your registration is already approved , Kindly login ")
-                                .flag(1) // ✅ here
-                                .build();
+                        return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.APPROVED_LOGIN).flag(1).build();
                     }
                     if (status == 0) {
-                        return BaseApiResponse.builder()
-                                .status(AppConstants.STATUS_OK)
-                                .success(AppConstants.SUCCESS)
-                                .message("Your registration is already in the pending status , kindly wait for the approval ")
-                                .flag(1) // ✅ here
-                                .build();
+                        return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.ALREADY_PENDING).flag(1).build();
                     }
                     if (status == 3) {
-                        return BaseApiResponse.builder()
-                                .status(AppConstants.STATUS_OK)
-                                .success(AppConstants.SUCCESS)
-                                .message("Your account has been limited. Please contact your distributor or sales representative for assistance ")
-                                .flag(1) // ✅ here
-                                .build();
+                        return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.BLOCKED_PAGE).flag(1).build();
                     }
                     else if (status == 2) {
                         String userType = String.valueOf(existingUser.get().getUserType());
-
-                        // OTP send phase
                         if ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp())) {
                             String otp = this.generateAndSaveOtp(request);
                             if ("2".equals(request.getSendOtp())) {
@@ -108,32 +87,17 @@ public class OtpService {
                             this.sendSms(smsRequest);
 
                             if ("1".equals(request.getCall())) {
-                                CallOtpRequest voiceRequest = new CallOtpRequest(
-                                        request.getMobileNumber(),
-                                        smsUniqueId,
-                                        country_code,
-                                        otp
-                                );
+                                CallOtpRequest voiceRequest = new CallOtpRequest(request.getMobileNumber(), smsUniqueId, country_code, otp);
                                 this.sendVoiceSms(voiceRequest);
                             }
 
-                            return BaseApiResponse.builder()
-                                    .status(AppConstants.STATUS_OK)
-                                    .success(AppConstants.SUCCESS)
-                                    .message(AppConstants.OTP_SUCCESS)
-                                    .flag(0) // ✅ here
-                                    .build();
+                            return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_SUCCESS).flag(0).build();
                         }
-
-                        // OTP verify phase
                         if ("0".equals(request.getSendOtp())) {
                             BaseApiResponse otpVerifyResponse = verifyOtp(request.getMobileNumber(), request.getVerifyOtp());
 
                             if (Integer.valueOf(AppConstants.SUCCESS).equals(otpVerifyResponse.getSuccess())) {
-                                // Fetch DB data
                                 Map<String, Object> userDataMap = usersDataRepository.findFullUserDataByMobile(request.getMobileNumber());
-
-                                // Get form structure
                                 List<FormTypeResponse> formTypes = instructionFormService.getFormTypesByUserType(userType);
 
                                 for (FormTypeResponse formType : formTypes) {
@@ -145,30 +109,21 @@ public class OtpService {
                                                 field.setFieldValue(value.toString());
                                             }
                                         }
-
-                                        // ✅ Special case for mobileNumber
                                         if ("mobileNumber".equalsIgnoreCase(columnName)) {
                                             try {
                                                 Object visibilityObj = field.getVisibilityRules();
                                                 if (visibilityObj != null) {
-                                                    // Agar already Map hai to direct cast karo
                                                     Map<String, Object> visibilityMap;
 
                                                     if (visibilityObj instanceof String) {
-                                                        // String to Map convert
                                                         visibilityMap = objectMapper.readValue((String) visibilityObj, Map.class);
                                                     } else {
-                                                        // Already Map
                                                         visibilityMap = (Map<String, Object>) visibilityObj;
                                                     }
-
-                                                    // Update "disabled" value
                                                     Map<String, Object> disabledMap = (Map<String, Object>) visibilityMap.get("disabled");
                                                     if (disabledMap != null) {
                                                         disabledMap.put("value", true);
                                                     }
-
-                                                    // Wapas Map set karo (String nahi)
                                                     field.setVisibilityRules(visibilityMap);
                                                 }
                                             } catch (Exception e) {
@@ -177,15 +132,8 @@ public class OtpService {
                                         }
                                     }
                                 }
-                                return BaseApiResponse.builder()
-                                        .status(AppConstants.STATUS_OK)
-                                        .success(AppConstants.SUCCESS)
-                                        .message("You are already registered , please check your already submitted data !! ")
-                                        .flag(2) // ✅ here
-                                        .data(formTypes)
-                                        .build();
+                                return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.REJECTED_CASE).flag(2).data(formTypes).build();
                             } else {
-                                // Agar OTP galat hai
                                 return otpVerifyResponse;
                             }
                         }
@@ -193,21 +141,19 @@ public class OtpService {
 
                 }
             }
-
-            // ✅ Continue with your original OTP logic
-            if ("7009561961".equals(request.getMobileNumber()) && "0".equals(request.getSendOtp())) {
-                if ("123456".equals(request.getVerifyOtp())) {
-                    return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_VERIFIED).build();
-                } else {
-                    return BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.NOT_OTP).build();
-                }
-            }
-            if ("7009561961".equals(request.getMobileNumber()) && ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp()))) {
-                if ("2".equals(request.getSendOtp())) {
-                    updateResendFlag(request.getMobileNumber());
-                }
-                return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_SUCCESS).build();
-            }
+//            if ("7009561961".equals(request.getMobileNumber()) && "0".equals(request.getSendOtp())) {
+//                if ("123456".equals(request.getVerifyOtp())) {
+//                    return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_VERIFIED).build();
+//                } else {
+//                    return BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.NOT_OTP).build();
+//                }
+//            }
+//            if ("7009561961".equals(request.getMobileNumber()) && ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp()))) {
+//                if ("2".equals(request.getSendOtp())) {
+//                    updateResendFlag(request.getMobileNumber());
+//                }
+//                return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_SUCCESS).build();
+//            }
             if ("0".equals(request.getSendOtp())) {
                 return verifyOtp(request.getMobileNumber(), request.getVerifyOtp());
             }
@@ -240,12 +186,17 @@ public class OtpService {
 
     private BaseApiResponse verifyOtp(String mobileNumber, String verifyOtp) {
         UserOtp latestOtp = userOtpRepository.findTopByMobileNumberOrderByCreatedDateDesc(mobileNumber);
-        if (latestOtp != null && latestOtp.getStatus() == 1 && String.valueOf(latestOtp.getOtp()).equals(verifyOtp)) {
+        if (latestOtp == null) {
+            return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.FAILURE).message(AppConstants.OTP_FAILED).data(null).build();
+        }
+        boolean isOtpValid = latestOtp.getStatus() == 1 && String.valueOf(latestOtp.getOtp()).equals(verifyOtp) && LocalDateTime.now().isBefore(latestOtp.getExpiryDate());
+        if (isOtpValid) {
             latestOtp.setStatus(0);
             userOtpRepository.save(latestOtp);
             return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_VERIFIED).data(null).build();
         } else {
-            return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.FAILURE).message(AppConstants.OTP_FAILED).data(null).build();
+            String message = LocalDateTime.now().isAfter(latestOtp.getExpiryDate()) ? AppConstants.OTP_EXPIRED : AppConstants.OTP_FAILED;
+            return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.FAILURE).message(message).data(null).build();
         }
     }
 
@@ -254,7 +205,7 @@ public class OtpService {
     public String generateAndSaveOtp(OtpRequest request) {
         int otpInt = RANDOM.nextInt(900000) + 100000;
         String otp = String.valueOf(otpInt);
-        UserOtp userOtp = UserOtp.builder().otp(Integer.parseInt(otp)).status(1).description(AppConstants.REGISTRATION_OTP).expiryDate(LocalDateTime.now().plusMinutes(3)).resend(0).mobileNumber(request.getMobileNumber()).build();
+        UserOtp userOtp = UserOtp.builder().otp(Integer.parseInt(otp)).status(1).description(AppConstants.REGISTRATION_OTP).expiryDate(LocalDateTime.now().plusMinutes(1)).resend(0).mobileNumber(request.getMobileNumber()).build();
         userOtpRepository.save(userOtp);
         return otp;
     }

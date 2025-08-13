@@ -20,6 +20,7 @@ public class UsersData extends BaseEntity{
     private String middleName;
     private String lastName;
     private String email;
+    @Column(unique = true)
     private String mobileNumber;
     private String employeeId;
     private String territory;

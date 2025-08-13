@@ -1,4 +1,4 @@
-package com.wincentive.user_panel.configurations;
+package com.wincentive.user_panel.utilities;
 
 public class Exceptions {
     public static class DecryptionException extends RuntimeException {
@@ -28,6 +28,11 @@ public class Exceptions {
     public static class ExternalServiceCallException extends RuntimeException {
         public ExternalServiceCallException(String message) {
             super(message);
+        }
+    }
+    public static class FooterFetchException extends RuntimeException {
+        public FooterFetchException(String message, Throwable cause) {
+            super(message, cause);
         }
     }
 }

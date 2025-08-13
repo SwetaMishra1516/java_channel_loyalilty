@@ -1,11 +1,12 @@
 package com.wincentive.user_panel.controllers;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.wincentive.user_panel.configurations.EncryptDecrypt;
+import com.wincentive.user_panel.utilities.RequestDecryptor;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.response_dto.*;
 import com.wincentive.user_panel.request_dto.*;
 import com.wincentive.user_panel.services.*;
+import com.wincentive.user_panel.utilities.DynamicFormValidator;
+import com.wincentive.user_panel.utilities.RequestValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -19,13 +20,13 @@ public class RegistrationFormController {
 
     private final PageInstructionService pageInstructionService;
     private final InstructionFormService instructionFormService;
-    private final EncryptDecrypt encryptDecrypt;
     private final OtpService otpService;
     private final FormDataService formDataService;
     private final UserService userService;
     private final FooterService footerService;
     private final PinCodeService pincodeService;
     private final DynamicFormValidator dynamicFormValidator;
+    private final RequestDecryptor requestDecryptor;
 
     @GetMapping(AppConstants.HEALTH_CHECK)
     public String healthCheck() {
@@ -33,19 +34,11 @@ public class RegistrationFormController {
     }
 
     @PostMapping(AppConstants.GET_INSTRUCTIONS)
-    public ResponseEntity<BaseApiResponse> getInstructions(@RequestBody Map<String, String> requestBody) {
+    public ResponseEntity<BaseApiResponse> getInstructions(@RequestBody ChecksumRequest request) {
         try {
-            String checksum = requestBody.get(AppConstants.CHECKSUM);
-            String decryptedJson = encryptDecrypt.decryptText(checksum);
-            ObjectMapper mapper = new ObjectMapper();
-            InstructionPageRequest body = mapper.readValue(decryptedJson, InstructionPageRequest.class);
-            if (body.getUserType() == null || body.getUserType().trim().isEmpty()) {
-                throw new IllegalArgumentException(AppConstants.MISSING_USER_TYPE);
-            }else if (!body.getUserType().trim().matches("\\d+")) {
-                throw new IllegalArgumentException(AppConstants.INVALID_USER_TYPE);
-            }
-            int status = 1;
-            String instruction = pageInstructionService.getMainInstructionByUserTypeAndStatus(body.getUserType(), status);
+            InstructionPageRequest body = requestDecryptor.decryptRequest(request.getChecksum(), InstructionPageRequest.class);
+            RequestValidator.validateUserType(body.getUserType());
+            String instruction = pageInstructionService.getMainInstructionByUserTypeAndStatus(body.getUserType(), AppConstants.ACTIVE_STATUS);
             InstructionResponse response = new InstructionResponse(instruction != null ? instruction : AppConstants.NO_DATA_FOUND);
             return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(response).build());
         } catch (Exception e) {
@@ -54,18 +47,11 @@ public class RegistrationFormController {
     }
 
     @PostMapping(AppConstants.GET_FORM_DATA)
-    public ResponseEntity<BaseApiResponse> getFormData(@RequestBody Map<String, String> requestBody) {
+    public ResponseEntity<BaseApiResponse> getFormData(@RequestBody ChecksumRequest request) {
         try {
-            String checksum = requestBody.get(AppConstants.CHECKSUM);
-            String decryptedJson = encryptDecrypt.decryptText(checksum);
-            ObjectMapper mapper = new ObjectMapper();
-            InstructionPageRequest request = mapper.readValue(decryptedJson, InstructionPageRequest.class);
-            if (request.getUserType() == null || request.getUserType().trim().isEmpty()) {
-                throw new IllegalArgumentException(AppConstants.MISSING_USER_TYPE);
-            }else if (!request.getUserType().trim().matches("\\d+")) {
-                throw new IllegalArgumentException(AppConstants.INVALID_USER_TYPE);
-            }
-            List<FormTypeResponse> data = instructionFormService.getFormTypesByUserType(request.getUserType());
+            InstructionPageRequest body = requestDecryptor.decryptRequest(request.getChecksum(), InstructionPageRequest.class);
+            RequestValidator.validateUserType(body.getUserType());
+            List<FormTypeResponse> data = instructionFormService.getFormTypesByUserType(body.getUserType());
             if (data.isEmpty()) {
                 return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.NO_DATA).build());
             }
@@ -76,11 +62,10 @@ public class RegistrationFormController {
     }
 
     @PostMapping(AppConstants.SEND_OTP)
-    public ResponseEntity<BaseApiResponse> sendOtp(@RequestBody Map<String, Object> body) {
+    public ResponseEntity<BaseApiResponse> sendOtp(@RequestBody ChecksumRequest request) {
         try {
-            String checksum = body.get(AppConstants.CHECKSUM).toString();
-            String decryptedJson = encryptDecrypt.decryptText(checksum);
-            BaseApiResponse response = otpService.handleOtpRequest(decryptedJson);
+            OtpRequest otpRequest = requestDecryptor.decryptRequest(request.getChecksum(), OtpRequest.class);
+            BaseApiResponse response = otpService.handleOtpRequest(otpRequest);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             BaseApiResponse errorResponse = BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).data(null).build();
@@ -89,12 +74,9 @@ public class RegistrationFormController {
     }
 
     @PostMapping(AppConstants.SAVE_FORM_DATA)
-    public ResponseEntity<BaseApiResponse> saveFormData(@RequestBody Map<String, Object> requestBody) {
+    public ResponseEntity<BaseApiResponse> saveFormData(@RequestBody ChecksumRequest request) {
         try {
-            String checksum = requestBody.get(AppConstants.CHECKSUM).toString();
-            String decryptedJson = encryptDecrypt.decryptText(checksum);
-            ObjectMapper mapper = new ObjectMapper();
-            InstructionFormWrapper wrapper = mapper.readValue(decryptedJson, InstructionFormWrapper.class);
+            InstructionFormWrapper wrapper = requestDecryptor.decryptRequest(request.getChecksum(), InstructionFormWrapper.class);
             List<String> validationErrors = dynamicFormValidator.validateDynamicFields(wrapper.getData());
             if (!validationErrors.isEmpty()) {
                 return ResponseEntity.badRequest().body(BaseApiResponse.builder().status(AppConstants.STATUS_BAD).success(AppConstants.FAILURE).message(AppConstants.VALIDATION_FAILED).data(validationErrors).build());
@@ -107,15 +89,10 @@ public class RegistrationFormController {
     }
 
     @PostMapping(AppConstants.DEALER_SEARCH)
-    public ResponseEntity<BaseApiResponse> dealerSearch(@RequestBody Map<String, String> requestBody) {
+    public ResponseEntity<BaseApiResponse> dealerSearch(@RequestBody ChecksumRequest request) {
         try {
-            String checksum = requestBody.get(AppConstants.CHECKSUM);
-            String decryptedJson = encryptDecrypt.decryptText(checksum);
-            ObjectMapper mapper = new ObjectMapper();
-            DealerSearchRequest body = mapper.readValue(decryptedJson, DealerSearchRequest.class);
-            if (body.getSearchText() == null || body.getSearchText().trim().isEmpty()) {
-                throw new IllegalArgumentException(AppConstants.MISSING_DEALER_SEARCH_TEXT);
-            }
+            DealerSearchRequest body = requestDecryptor.decryptRequest(request.getChecksum(), DealerSearchRequest.class);
+            RequestValidator.validateNotBlank(body.getSearchText(), AppConstants.MISSING_DEALER_SEARCH_TEXT);
             List<DealerSearchResponse> dealerSearchResponses = userService.searchDealerUnified(body.getSearchText());
             boolean hasData = dealerSearchResponses != null && !dealerSearchResponses.isEmpty();
             String message = hasData ? AppConstants.SUCCESS_MESSAGE : AppConstants.NO_DEALER;
@@ -126,27 +103,23 @@ public class RegistrationFormController {
     }
 
     @PostMapping(AppConstants.GET_FOOTER)
-    public ResponseEntity<BaseApiResponse> getFooter(@RequestBody Map<String, String> requestBody) {
+    public ResponseEntity<BaseApiResponse> getFooter(@RequestBody ChecksumRequest request) {
         try {
             List<FooterSectionResponseDTO> footer = footerService.getActiveFooter();
-            if (footer == null || footer.isEmpty()) {
-                return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.NO_DATA).data(null).build());
-            }
-            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.FETCH_SUCCESS).data(footer).build());
+            String message = footer.isEmpty() ? AppConstants.NO_DATA : AppConstants.FETCH_SUCCESS;
+            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(message).data(footer.isEmpty() ? null : footer).build());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).data(null).build());
         }
     }
 
     @PostMapping(AppConstants.GET_PIN_CODE)
-    public ResponseEntity<BaseApiResponse> getLocationFromPinCode(@RequestBody Map<String, Object> body) {
+    public ResponseEntity<BaseApiResponse> getLocationFromPinCode(@RequestBody ChecksumRequest request) {
         try {
-            String checksum = body.get(AppConstants.CHECKSUM).toString();
-            String decryptedJson = encryptDecrypt.decryptText(checksum);
-            return pincodeService.fetchLocationFromPin(decryptedJson);
+            PinCodeRequest pinCodeRequest = requestDecryptor.decryptRequest(request.getChecksum(), PinCodeRequest.class);
+            return pincodeService.fetchLocationFromPin(pinCodeRequest);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.EXCEPTIONS + e.getMessage()).data(null).build());
         }
     }
-
 }

@@ -1,4 +1,4 @@
-package com.wincentive.user_panel.configurations;
+package com.wincentive.user_panel.utilities;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;

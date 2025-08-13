@@ -1,4 +1,4 @@
-package com.wincentive.user_panel.services;
+package com.wincentive.user_panel.utilities;
 
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.request_dto.FormFieldRequest;

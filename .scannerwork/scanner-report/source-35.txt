@@ -1,7 +1,7 @@
 package com.wincentive.user_panel.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.wincentive.user_panel.configurations.EncryptDecrypt;
+import com.wincentive.user_panel.utilities.EncryptDecrypt;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.response_dto.*;
 import com.wincentive.user_panel.request_dto.*;

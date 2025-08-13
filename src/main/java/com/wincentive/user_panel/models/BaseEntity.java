@@ -6,7 +6,6 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 import java.util.Date;
 
 @MappedSuperclass
@@ -16,7 +15,6 @@ public class BaseEntity {
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "createdDate", updatable = false)
     private Date createdDate;
-    @UpdateTimestamp
     @Temporal(TemporalType.TIMESTAMP)
     private Date updatedDate;
     @Column(name = "createdBy", updatable = false)

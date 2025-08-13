@@ -1,6 +1,5 @@
 package com.wincentive.user_panel.services;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.models.StateZoneData;
 import com.wincentive.user_panel.read_repo.StateZoneDataRepo;
@@ -23,10 +22,8 @@ public class PinCodeService {
     @Value("${pinCode.api.url}")
     private String pinCodeApiUrl;
 
-    public ResponseEntity<BaseApiResponse> fetchLocationFromPin(String decryptedJson) {
+    public ResponseEntity<BaseApiResponse> fetchLocationFromPin(PinCodeRequest requestDTO) {
         try {
-            ObjectMapper objectMapper = new ObjectMapper();
-            PinCodeRequest requestDTO = objectMapper.readValue(decryptedJson, PinCodeRequest.class);
             String pinCode = requestDTO.getPinCode();
             if (pinCode == null || pinCode.isEmpty() || !pinCode.matches("\\d{6}")) {
                 return ResponseEntity.badRequest().body(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.FAILURE).message(AppConstants.DIGIT_PIN_CODE).data(null).build());
