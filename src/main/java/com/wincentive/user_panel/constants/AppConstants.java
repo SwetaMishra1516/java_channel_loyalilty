@@ -43,7 +43,7 @@ public class AppConstants {
     public static final String BLOCKED_PAGE = "Your account has been limited. Please contact your distributor or sales representative for assistance ";
     public static final String REJECTED_CASE = "You are already registered , please check your already submitted data !! ";
 
-    public static final String HEALTHY_MESSAGE = "I'm a healthy project \uD83C\uDF89 ";
+    public static final String HEALTHY_MESSAGE = "I'm a healthy project -----  \uD83C\uDF89 ";
 
     public static final String STATUS_OK = "200";
     public static final String STATUS_BAD = "400";
