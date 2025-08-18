@@ -23,4 +23,11 @@ public class RequestValidator {
             throw new IllegalArgumentException(errorMessage);
         }
     }
+
+    // ✅ New method for PinCode validation
+    public static void validatePinCode(String pinCode) {
+        if (pinCode == null || pinCode.trim().isEmpty() || !pinCode.matches("\\d{6}")) {
+            throw new IllegalArgumentException(AppConstants.DIGIT_PIN_CODE);
+        }
+    }
 }

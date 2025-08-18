@@ -60,16 +60,25 @@ public class FormDataService {
             userData.setStatus(0);   // Update status to 0
         }
 
+        Long distributorUserId = null;
+
         // Step 3: Process form data
         for (InstructionFormRequest form : formList) {
             if (form.getUserType() != null) {
                 setFieldValueByColumnName(userData, "userType", form.getUserType());
             }
-
+            if (form.getIsWhatApp() != null) {
+                setFieldValueByColumnName(userData, "isWhatApp", form.getIsWhatApp().toString());
+            }
             for (FormFieldRequest field : form.getFields()) {
                 String formSaveType = field.getFormSaveType();
                 String columnName = field.getSaveColumnName();
                 String value = String.valueOf(field.getFieldValue());
+
+                // Detect distributorName
+                if ("distributorName".equalsIgnoreCase(columnName) && value != null && !value.isBlank()) {
+                    distributorUserId = findDistributorIdByName(value);
+                }
 
                 switch (formSaveType) {
                     case "1": // users_data
@@ -93,6 +102,12 @@ public class FormDataService {
                         break;
                 }
             }
+        }
+
+        // If distributor found, save distributorCodes
+        if (distributorUserId != null) {
+            // Assuming distributorCodes is stored as JSON array
+            userData.setDistributorCodes("[\"" + distributorUserId + "\"]");
         }
 
         // Step 4: Save or update user_data
@@ -141,8 +156,22 @@ public class FormDataService {
         if (type == Integer.class || type == int.class) return Integer.parseInt(value);
         if (type == Long.class || type == long.class) return Long.parseLong(value);
         if (type == Byte.class || type == byte.class) return Byte.parseByte(value);
-        if (type == Boolean.class || type == boolean.class) return Boolean.parseBoolean(value);
+        if (type == Boolean.class || type == boolean.class) {
+            return "1".equals(value) || "true".equalsIgnoreCase(value);
+        }
         throw new IllegalArgumentException("Unsupported type: " + type.getName());
+    }
+
+    private Long findDistributorIdByName(String distributorName) {
+        String[] nameParts = distributorName.trim().split("\\s+");
+        String firstName = nameParts.length > 0 ? nameParts[0] : null;
+        String middleName = nameParts.length == 3 ? nameParts[1] : null;
+        String lastName = nameParts.length >= 2 ? nameParts[nameParts.length - 1] : null;
+
+        return usersDataRepository
+                .findByName(firstName, middleName, lastName)
+                .map(UsersData::getAutoId)
+                .orElse(null);
     }
 
 }

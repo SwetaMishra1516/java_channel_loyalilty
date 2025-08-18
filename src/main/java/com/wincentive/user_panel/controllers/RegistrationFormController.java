@@ -1,12 +1,10 @@
 package com.wincentive.user_panel.controllers;
 
-import com.wincentive.user_panel.utilities.RequestDecryptor;
+import com.wincentive.user_panel.utilities.*;
 import com.wincentive.user_panel.constants.AppConstants;
 import com.wincentive.user_panel.response_dto.*;
 import com.wincentive.user_panel.request_dto.*;
 import com.wincentive.user_panel.services.*;
-import com.wincentive.user_panel.utilities.DynamicFormValidator;
-import com.wincentive.user_panel.utilities.RequestValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -26,100 +24,102 @@ public class RegistrationFormController {
     private final FooterService footerService;
     private final PinCodeService pincodeService;
     private final DynamicFormValidator dynamicFormValidator;
-    private final RequestDecryptor requestDecryptor;
+    private final RequestUtil requestUtil;
 
     @GetMapping(AppConstants.HEALTH_CHECK)
     public String healthCheck() {
         return AppConstants.HEALTHY_MESSAGE;
     }
 
+    // ==================== GET INSTRUCTIONS ====================
     @PostMapping(AppConstants.GET_INSTRUCTIONS)
     public ResponseEntity<BaseApiResponse> getInstructions(@RequestBody ChecksumRequest request) {
         try {
-            InstructionPageRequest body = requestDecryptor.decryptRequest(request.getChecksum(), InstructionPageRequest.class);
+            InstructionPageRequest body = requestUtil.decrypt(request, InstructionPageRequest.class);
             RequestValidator.validateUserType(body.getUserType());
             String instruction = pageInstructionService.getMainInstructionByUserTypeAndStatus(body.getUserType(), AppConstants.ACTIVE_STATUS);
-            InstructionResponse response = new InstructionResponse(instruction != null ? instruction : AppConstants.NO_DATA_FOUND);
-            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(response).build());
+            return ResponseUtil.success(new InstructionResponse(instruction != null ? instruction : AppConstants.NO_DATA_FOUND), AppConstants.SUCCESS_MESSAGE);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).data(null).build());
+            return ResponseUtil.error(e.getMessage());
         }
     }
 
+    // ==================== GET FORM DATA ====================
     @PostMapping(AppConstants.GET_FORM_DATA)
     public ResponseEntity<BaseApiResponse> getFormData(@RequestBody ChecksumRequest request) {
         try {
-            InstructionPageRequest body = requestDecryptor.decryptRequest(request.getChecksum(), InstructionPageRequest.class);
+            InstructionPageRequest body = requestUtil.decrypt(request, InstructionPageRequest.class);
             RequestValidator.validateUserType(body.getUserType());
             List<FormTypeResponse> data = instructionFormService.getFormTypesByUserType(body.getUserType());
             if (data.isEmpty()) {
-                return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.NO_DATA).build());
+                return ResponseUtil.success(AppConstants.NO_DATA);
             }
-            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SUCCESS_MESSAGE).data(data).build());
+            return ResponseUtil.success(data, AppConstants.SUCCESS_MESSAGE);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).data(null).build());
+            return ResponseUtil.error(e.getMessage());
         }
     }
 
+    // ==================== SEND OTP ====================
     @PostMapping(AppConstants.SEND_OTP)
     public ResponseEntity<BaseApiResponse> sendOtp(@RequestBody ChecksumRequest request) {
         try {
-            OtpRequest otpRequest = requestDecryptor.decryptRequest(request.getChecksum(), OtpRequest.class);
-            BaseApiResponse response = otpService.handleOtpRequest(otpRequest);
-            return ResponseEntity.ok(response);
+            OtpRequest otpRequest = requestUtil.decrypt(request, OtpRequest.class);
+            return ResponseEntity.ok(otpService.handleOtpRequest(otpRequest));
         } catch (Exception e) {
-            BaseApiResponse errorResponse = BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).data(null).build();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
+            return ResponseUtil.error(e.getMessage());
         }
     }
 
+    // ==================== SAVE FORM DATA ====================
     @PostMapping(AppConstants.SAVE_FORM_DATA)
     public ResponseEntity<BaseApiResponse> saveFormData(@RequestBody ChecksumRequest request) {
         try {
-            InstructionFormWrapper wrapper = requestDecryptor.decryptRequest(request.getChecksum(), InstructionFormWrapper.class);
-            List<String> validationErrors = dynamicFormValidator.validateDynamicFields(wrapper.getData());
-            if (!validationErrors.isEmpty()) {
-                return ResponseEntity.badRequest().body(BaseApiResponse.builder().status(AppConstants.STATUS_BAD).success(AppConstants.FAILURE).message(AppConstants.VALIDATION_FAILED).data(validationErrors).build());
+            InstructionFormWrapper wrapper = requestUtil.decrypt(request, InstructionFormWrapper.class);
+            List<String> errors = dynamicFormValidator.validateDynamicFields(wrapper.getData());
+            if (!errors.isEmpty()) {
+                return ResponseUtil.badRequest(errors, AppConstants.VALIDATION_FAILED);
             }
             formDataService.saveDynamicFormData(wrapper.getData());
-            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.SAVE_SUCCESS).build());
+            return ResponseUtil.success(AppConstants.SAVE_SUCCESS);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).build());
+            return ResponseUtil.error(e.getMessage());
         }
     }
 
+    // ==================== DEALER SEARCH ====================
     @PostMapping(AppConstants.DEALER_SEARCH)
     public ResponseEntity<BaseApiResponse> dealerSearch(@RequestBody ChecksumRequest request) {
         try {
-            DealerSearchRequest body = requestDecryptor.decryptRequest(request.getChecksum(), DealerSearchRequest.class);
+            DealerSearchRequest body = requestUtil.decrypt(request, DealerSearchRequest.class);
             RequestValidator.validateNotBlank(body.getSearchText(), AppConstants.MISSING_DEALER_SEARCH_TEXT);
-            List<DealerSearchResponse> dealerSearchResponses = userService.searchDealerUnified(body.getSearchText());
-            boolean hasData = dealerSearchResponses != null && !dealerSearchResponses.isEmpty();
-            String message = hasData ? AppConstants.SUCCESS_MESSAGE : AppConstants.NO_DEALER;
-            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(message).data(hasData ? dealerSearchResponses : null).build());
+            List<DealerSearchResponse> dealers = userService.searchDealerUnified(body.getSearchText());
+            boolean hasData = dealers != null && !dealers.isEmpty();
+            return ResponseUtil.success(hasData ? dealers : null, hasData ? AppConstants.SUCCESS_MESSAGE : AppConstants.NO_DEALER);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).data(null).build());
+            return ResponseUtil.error(e.getMessage());
         }
     }
 
+    // ==================== GET FOOTER ====================
     @PostMapping(AppConstants.GET_FOOTER)
     public ResponseEntity<BaseApiResponse> getFooter(@RequestBody ChecksumRequest request) {
         try {
             List<FooterSectionResponseDTO> footer = footerService.getActiveFooter();
-            String message = footer.isEmpty() ? AppConstants.NO_DATA : AppConstants.FETCH_SUCCESS;
-            return ResponseEntity.ok(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(message).data(footer.isEmpty() ? null : footer).build());
+            return ResponseUtil.success(footer.isEmpty() ? null : footer, footer.isEmpty() ? AppConstants.NO_DATA : AppConstants.FETCH_SUCCESS);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).data(null).build());
+            return ResponseUtil.error(e.getMessage());
         }
     }
 
+    // ==================== GET LOCATION FROM PIN CODE ====================
     @PostMapping(AppConstants.GET_PIN_CODE)
     public ResponseEntity<BaseApiResponse> getLocationFromPinCode(@RequestBody ChecksumRequest request) {
         try {
-            PinCodeRequest pinCodeRequest = requestDecryptor.decryptRequest(request.getChecksum(), PinCodeRequest.class);
+            PinCodeRequest pinCodeRequest = requestUtil.decrypt(request, PinCodeRequest.class);
             return pincodeService.fetchLocationFromPin(pinCodeRequest);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.EXCEPTIONS + e.getMessage()).data(null).build());
+            return ResponseUtil.error(e.getMessage());
         }
     }
 }

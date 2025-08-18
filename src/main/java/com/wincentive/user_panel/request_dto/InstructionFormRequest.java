@@ -12,5 +12,6 @@ public class InstructionFormRequest {
     private int sequence;
     private int status;
     private String userType;
+    private Integer isWhatApp;
     private List<FormFieldRequest> fields;
 }

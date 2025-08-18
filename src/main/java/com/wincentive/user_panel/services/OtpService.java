@@ -36,16 +36,12 @@ public class OtpService {
     private String apiUrlEmail;
     @Value("${email.voiceSms.api.url}")
     private String apiUrlVoiceSms;
-    @Value("${email.smsOnly.url}")
-    private String emailApiUrl;
     @Value("${sms.clientid}")
     private String clientId;
     @Value("${sms.encryption.salt}")
     private String saltValue;
     @Value("${encryption.algorithm}")
     private String algorithm;
-    @Value("${aws.uniqueId}")
-    private String awsUniqueId;
     @Value("${sms.country_code}")
     private String country_code;
     @Value("${sms.template}")
@@ -63,6 +59,13 @@ public class OtpService {
 
     public BaseApiResponse handleOtpRequest(OtpRequest request) {
         try {
+            int maxRequests = 3;
+            int limitMinutes = 5;
+            LocalDateTime limitTime = LocalDateTime.now().minusMinutes(limitMinutes);
+            int requestCount = userOtpRepository.countByMobileNumberAndCreatedDateAfter(request.getMobileNumber(), limitTime);
+            if (requestCount >= maxRequests) {
+                return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.FAILURE).message("Too many OTP requests. Please try after " + limitMinutes + " minute(s).").build();
+            }
             Optional<UsersData> existingUser = usersDataRepository.findByMobileNumber(request.getMobileNumber());
             if (existingUser.isPresent()) {
                 Integer status = existingUser.get().getStatus();
@@ -138,22 +141,8 @@ public class OtpService {
                             }
                         }
                     }
-
                 }
             }
-//            if ("7009561961".equals(request.getMobileNumber()) && "0".equals(request.getSendOtp())) {
-//                if ("123456".equals(request.getVerifyOtp())) {
-//                    return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_VERIFIED).build();
-//                } else {
-//                    return BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.NOT_OTP).build();
-//                }
-//            }
-//            if ("7009561961".equals(request.getMobileNumber()) && ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp()))) {
-//                if ("2".equals(request.getSendOtp())) {
-//                    updateResendFlag(request.getMobileNumber());
-//                }
-//                return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_SUCCESS).build();
-//            }
             if ("0".equals(request.getSendOtp())) {
                 return verifyOtp(request.getMobileNumber(), request.getVerifyOtp());
             }
@@ -211,14 +200,13 @@ public class OtpService {
     }
 
     public void sendSms(SmsOtpRequest smsRequest) {
-        ObjectMapper mapper = new ObjectMapper();
         try {
-            String jsonPayload = mapper.writeValueAsString(smsRequest);
+            String jsonPayload = objectMapper.writeValueAsString(smsRequest);
             String encryptedText = getEncrypted(jsonPayload);
             Map<String, String> requestMap = new HashMap<>();
             requestMap.put("checksum", encryptedText);
             requestMap.put("clientId", clientId);
-            String requestBody = mapper.writeValueAsString(requestMap);
+            String requestBody = objectMapper.writeValueAsString(requestMap);
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.add("Header", senderId);
@@ -232,15 +220,13 @@ public class OtpService {
     }
 
     public void sendVoiceSms(CallOtpRequest voiceRequest) {
-        ObjectMapper mapper = new ObjectMapper();
-
         try {
-            String jsonPayload = mapper.writeValueAsString(voiceRequest);
+            String jsonPayload = objectMapper.writeValueAsString(voiceRequest);
             String encryptedText = getEncrypted(jsonPayload);
             Map<String, String> requestMap = new HashMap<>();
             requestMap.put("checksum", encryptedText);
             requestMap.put("clientId", clientId);
-            String requestBody = mapper.writeValueAsString(requestMap);
+            String requestBody = objectMapper.writeValueAsString(requestMap);
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.add("Header", senderId);

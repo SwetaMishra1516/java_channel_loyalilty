@@ -41,4 +41,12 @@ public interface UsersDataRepository extends JpaRepository<UsersData, Long> {
     """, nativeQuery = true)
     Map<String, Object> findFullUserDataByMobile(@Param("mobileNumber") String mobileNumber);
 
+    @Query("SELECT u FROM UsersData u WHERE " +
+            "(:firstName IS NULL OR u.firstName = :firstName) AND " +
+            "(:middleName IS NULL OR u.middleName = :middleName) AND " +
+            "(:lastName IS NULL OR u.lastName = :lastName)")
+    Optional<UsersData> findByName(@Param("firstName") String firstName,
+                                   @Param("middleName") String middleName,
+                                   @Param("lastName") String lastName);
+
 }

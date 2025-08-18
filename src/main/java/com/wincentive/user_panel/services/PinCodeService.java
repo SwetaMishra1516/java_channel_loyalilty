@@ -5,6 +5,7 @@ import com.wincentive.user_panel.models.StateZoneData;
 import com.wincentive.user_panel.read_repo.StateZoneDataRepo;
 import com.wincentive.user_panel.request_dto.PinCodeRequest;
 import com.wincentive.user_panel.response_dto.BaseApiResponse;
+import com.wincentive.user_panel.utilities.RequestValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
@@ -25,9 +26,8 @@ public class PinCodeService {
     public ResponseEntity<BaseApiResponse> fetchLocationFromPin(PinCodeRequest requestDTO) {
         try {
             String pinCode = requestDTO.getPinCode();
-            if (pinCode == null || pinCode.isEmpty() || !pinCode.matches("\\d{6}")) {
-                return ResponseEntity.badRequest().body(BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.FAILURE).message(AppConstants.DIGIT_PIN_CODE).data(null).build());
-            }
+            // ✅ Use RequestValidator
+            RequestValidator.validatePinCode(pinCode);
             String url = pinCodeApiUrl + pinCode;
             HttpHeaders headers = new HttpHeaders();
             headers.set("User-Agent", "Mozilla/5.0");

@@ -34,7 +34,7 @@ public class UsersData extends BaseEntity{
     private Byte userType;
     private Byte kycStatus;
     private Boolean isProfileUploaded;
-    private Boolean registerSource;
+    private Boolean registerSource=false;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "registerBy", referencedColumnName = "autoId", foreignKey = @ForeignKey(name = "fk_registered_by"))
     private UsersData registeredBy;

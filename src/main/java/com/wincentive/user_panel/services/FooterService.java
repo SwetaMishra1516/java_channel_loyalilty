@@ -18,14 +18,14 @@ public class FooterService {
 
     public List<FooterSectionResponseDTO> getActiveFooter() {
         try {
-            List<FooterSection> activeSections = footerSectionRepository.findByStatus(AppConstants.ACTIVE_STATUS);
+            List<FooterSection> activeSections = footerSectionRepository.findActiveSectionsWithItems(AppConstants.ACTIVE_STATUS);
+
             return activeSections.stream().map(section -> {
                 FooterSectionResponseDTO sectionDTO = new FooterSectionResponseDTO();
                 sectionDTO.setSectionName(section.getSectionName());
                 sectionDTO.setDisplayOrder(section.getDisplayOrder());
 
                 List<FooterItemResponse> itemDTOs = section.getItems().stream()
-                        .filter(item -> item.getStatus() != null && item.getStatus() == 1)
                         .map(item -> {
                             FooterItemResponse itemDTO = new FooterItemResponse();
                             itemDTO.setItemLabel(item.getItemLabel());
@@ -35,9 +35,11 @@ public class FooterService {
                             return itemDTO;
                         })
                         .toList();
+
                 sectionDTO.setItems(itemDTOs);
                 return sectionDTO;
             }).toList();
+
         } catch (Exception e) {
             throw new Exceptions.FooterFetchException("Error while fetching footer data", e);
         }
