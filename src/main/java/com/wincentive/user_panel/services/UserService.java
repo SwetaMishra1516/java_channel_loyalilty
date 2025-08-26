@@ -13,4 +13,15 @@ public class UserService {
     public List<DealerSearchResponse> searchDealerUnified(String searchText) {
         return userDataRepository.searchDealers(searchText);
     }
+
+    public String getUserStatusByPhoneNumber(String phoneNumber) {
+        if (phoneNumber == null || phoneNumber.isEmpty()) {
+            return "INVALID_NUMBER";
+        }
+
+        return userDataRepository.findByMobileNumber(phoneNumber)
+                .map(user -> user.getStatus() != null ? user.getStatus().toString() : "NO_DATA_FOUND")
+                .orElse("NO_DATA_FOUND");
+
+    }
 }

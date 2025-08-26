@@ -59,110 +59,120 @@ public class OtpService {
 
     public BaseApiResponse handleOtpRequest(OtpRequest request) {
         try {
-            int maxRequests = 3;
-            int limitMinutes = 5;
-            LocalDateTime limitTime = LocalDateTime.now().minusMinutes(limitMinutes);
-            int requestCount = userOtpRepository.countByMobileNumberAndCreatedDateAfter(request.getMobileNumber(), limitTime);
-            if (requestCount >= maxRequests) {
-                return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.FAILURE).message("Too many OTP requests. Please try after " + limitMinutes + " minute(s).").build();
+            if (isOtpLimitExceeded(request)) {
+                return buildResponse(String.valueOf(AppConstants.FAILURE), "Too many OTP requests. Please try after 5 minute(s).", AppConstants.STATUS_OK, null, null, null);
             }
-            Optional<UsersData> existingUser = usersDataRepository.findByMobileNumber(request.getMobileNumber());
-            if (existingUser.isPresent()) {
-                Integer status = existingUser.get().getStatus();
-                if (status != null) {
-                    if (status == 1) {
-                        return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.APPROVED_LOGIN).flag(1).build();
-                    }
-                    if (status == 0) {
-                        return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.ALREADY_PENDING).flag(1).build();
-                    }
-                    if (status == 3) {
-                        return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.BLOCKED_PAGE).flag(1).build();
-                    }
-                    else if (status == 2) {
-                        String userType = String.valueOf(existingUser.get().getUserType());
-                        if ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp())) {
-                            String otp = this.generateAndSaveOtp(request);
-                            if ("2".equals(request.getSendOtp())) {
-                                updateResendFlag(request.getMobileNumber());
-                            }
-                            SmsOtpRequest smsRequest = this.buildSmsRequest(request.getMobileNumber(), otp);
-                            this.sendSms(smsRequest);
+            Optional<UsersData> userOpt = usersDataRepository.findByMobileNumber(request.getMobileNumber());
+            if (userOpt.isPresent()) {
+                return handleExistingUser(userOpt.get(), request);
+            }
+            else {
+                return handleNewUserOtpFlow(request);
+            }
+        } catch (Exception e) {
+            return buildResponse(String.valueOf(AppConstants.FAILURE), AppConstants.ERROR_PREFIX + e.getMessage(), AppConstants.STATUS_ERROR, null, null, null);
+        }
+    }
 
-                            if ("1".equals(request.getCall())) {
-                                CallOtpRequest voiceRequest = new CallOtpRequest(request.getMobileNumber(), smsUniqueId, country_code, otp);
-                                this.sendVoiceSms(voiceRequest);
-                            }
+    private boolean isOtpLimitExceeded(OtpRequest request) {
+        int maxRequests = 3;
+        int limitMinutes = 5;
+        LocalDateTime limitTime = LocalDateTime.now().minusMinutes(limitMinutes);
+        int requestCount = userOtpRepository.countByMobileNumberAndCreatedDateAfter(request.getMobileNumber(), limitTime);
+        return requestCount >= maxRequests;
+    }
 
-                            return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_SUCCESS).flag(0).build();
-                        }
-                        if ("0".equals(request.getSendOtp())) {
-                            BaseApiResponse otpVerifyResponse = verifyOtp(request.getMobileNumber(), request.getVerifyOtp());
+    private BaseApiResponse handleExistingUser(UsersData user, OtpRequest request) {
+        Integer status = user.getStatus();
+        if (status == null) return handleNewUserOtpFlow(request);
+        switch (status) {
+            case 1: return buildResponse(String.valueOf(AppConstants.SUCCESS), AppConstants.APPROVED_LOGIN, AppConstants.STATUS_OK, 1, null, null);
+            case 0: return buildResponse(String.valueOf(AppConstants.SUCCESS), AppConstants.ALREADY_PENDING, AppConstants.STATUS_OK, 1, null, null);
+            case 3: return buildResponse(String.valueOf(AppConstants.SUCCESS), AppConstants.BLOCKED_PAGE, AppConstants.STATUS_OK, 1, null, null);
+            case 2: return handleActiveUserOtpFlow(user, request);
+            default: return handleNewUserOtpFlow(request);
+        }
+    }
 
-                            if (Integer.valueOf(AppConstants.SUCCESS).equals(otpVerifyResponse.getSuccess())) {
-                                Map<String, Object> userDataMap = usersDataRepository.findFullUserDataByMobile(request.getMobileNumber());
-                                List<FormTypeResponse> formTypes = instructionFormService.getFormTypesByUserType(userType);
+    private BaseApiResponse handleActiveUserOtpFlow(UsersData user, OtpRequest request) {
+        String userType = String.valueOf(user.getUserType());
+        if ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp())) {
+            sendOtpFlow(request);
+            return buildResponse(String.valueOf(AppConstants.SUCCESS), AppConstants.OTP_SUCCESS, AppConstants.STATUS_OK, 0, null, null);
+        }
+        if ("0".equals(request.getSendOtp())) {
+            BaseApiResponse verifyResp = verifyOtp(request.getMobileNumber(), request.getVerifyOtp());
+            if (Integer.valueOf(AppConstants.SUCCESS).equals(verifyResp.getSuccess())) {
+                return handleOtpVerifiedSuccess(userType, request.getMobileNumber());
+            }
+            return verifyResp;
+        }
+        return handleNewUserOtpFlow(request);
+    }
 
-                                for (FormTypeResponse formType : formTypes) {
-                                    for (FormFieldResponse field : formType.getFields()) {
-                                        String columnName = field.getSaveColumnName();
-                                        if (columnName != null && !columnName.trim().isEmpty()) {
-                                            Object value = userDataMap.get(columnName);
-                                            if (value != null) {
-                                                field.setFieldValue(value.toString());
-                                            }
-                                        }
-                                        if ("mobileNumber".equalsIgnoreCase(columnName)) {
-                                            try {
-                                                Object visibilityObj = field.getVisibilityRules();
-                                                if (visibilityObj != null) {
-                                                    Map<String, Object> visibilityMap;
+    private BaseApiResponse handleNewUserOtpFlow(OtpRequest request) {
+        if ("0".equals(request.getSendOtp())) {
+            return verifyOtp(request.getMobileNumber(), request.getVerifyOtp());
+        }
+        sendOtpFlow(request);
+        return buildResponse(String.valueOf(AppConstants.SUCCESS), AppConstants.OTP_SUCCESS, AppConstants.STATUS_OK, null, null, null);
+    }
 
-                                                    if (visibilityObj instanceof String) {
-                                                        visibilityMap = objectMapper.readValue((String) visibilityObj, Map.class);
-                                                    } else {
-                                                        visibilityMap = (Map<String, Object>) visibilityObj;
-                                                    }
-                                                    Map<String, Object> disabledMap = (Map<String, Object>) visibilityMap.get("disabled");
-                                                    if (disabledMap != null) {
-                                                        disabledMap.put("value", true);
-                                                    }
-                                                    field.setVisibilityRules(visibilityMap);
-                                                }
-                                            } catch (Exception e) {
-                                                e.printStackTrace();
-                                            }
-                                        }
-                                    }
-                                }
-                                return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.REJECTED_CASE).flag(2).data(formTypes).build();
-                            } else {
-                                return otpVerifyResponse;
-                            }
-                        }
+    private void sendOtpFlow(OtpRequest request) {
+        String otp = generateAndSaveOtp(request);
+        if ("2".equals(request.getSendOtp())) {
+            updateResendFlag(request.getMobileNumber());
+        }
+        if ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp())) {
+            sendSms(buildSmsRequest(request.getMobileNumber(), otp));
+        }
+        if ("1".equals(request.getCall())) {
+            sendVoiceSms(new CallOtpRequest(request.getMobileNumber(), smsUniqueId, country_code, otp));
+        }
+    }
+
+    private BaseApiResponse handleOtpVerifiedSuccess(String userType, String mobileNumber) {
+        Map<String, Object> userDataMap = usersDataRepository.findFullUserDataByMobile(mobileNumber);
+        List<FormTypeResponse> formTypes = instructionFormService.getFormTypesByUserType(userType);
+        populateFormFields(formTypes, userDataMap);
+        return buildResponse(String.valueOf(AppConstants.SUCCESS), AppConstants.REJECTED_CASE, AppConstants.STATUS_OK, 2, formTypes, null);
+    }
+
+    private void populateFormFields(List<FormTypeResponse> formTypes, Map<String, Object> userDataMap) {
+        for (FormTypeResponse formType : formTypes) {
+            for (FormFieldResponse field : formType.getFields()) {
+                String columnName = field.getSaveColumnName();
+                if (columnName != null && !columnName.trim().isEmpty()) {
+                    Object value = userDataMap.get(columnName);
+                    if (value != null) {
+                        field.setFieldValue(value.toString());
                     }
                 }
+                if ("mobileNumber".equalsIgnoreCase(columnName)) {
+                    applyVisibilityRules(field);
+                }
             }
-            if ("0".equals(request.getSendOtp())) {
-                return verifyOtp(request.getMobileNumber(), request.getVerifyOtp());
-            }
-            String otp = this.generateAndSaveOtp(request);
-            if ("2".equals(request.getSendOtp())) {
-                updateResendFlag(request.getMobileNumber());
-            }
-            if ("1".equals(request.getSendOtp()) || "2".equals(request.getSendOtp())) {
-                SmsOtpRequest smsRequest = this.buildSmsRequest(request.getMobileNumber(), otp);
-                this.sendSms(smsRequest);
-            }
-            if ("1".equals(request.getCall())) {
-                CallOtpRequest voiceRequest = new CallOtpRequest(request.getMobileNumber(), smsUniqueId, country_code, otp);
-                this.sendVoiceSms(voiceRequest);
-            }
-            return BaseApiResponse.builder().status(AppConstants.STATUS_OK).success(AppConstants.SUCCESS).message(AppConstants.OTP_SUCCESS).build();
-
-        } catch (Exception e) {
-            return BaseApiResponse.builder().status(AppConstants.STATUS_ERROR).success(AppConstants.FAILURE).message(AppConstants.ERROR_PREFIX + e.getMessage()).build();
         }
+    }
+
+    private void applyVisibilityRules(FormFieldResponse field) {
+        try {
+            Object visibilityObj = field.getVisibilityRules();
+            if (visibilityObj != null) {
+                Map<String, Object> visibilityMap = (visibilityObj instanceof String) ? objectMapper.readValue((String) visibilityObj, Map.class) : (Map<String, Object>) visibilityObj;
+                Map<String, Object> disabledMap = (Map<String, Object>) visibilityMap.get("disabled");
+                if (disabledMap != null) {
+                    disabledMap.put("value", true);
+                }
+                field.setVisibilityRules(visibilityMap);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private BaseApiResponse buildResponse(String success, String message, String status, Integer flag, Object data, Object extra) {
+        return BaseApiResponse.builder().success(Integer.parseInt(success)).message(message).status(status).flag(flag).data(data).build();
     }
 
     public void updateResendFlag(String mobileNumber) {

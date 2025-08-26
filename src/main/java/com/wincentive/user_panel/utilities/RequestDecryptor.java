@@ -16,4 +16,11 @@ public class RequestDecryptor {
         String decryptedJson = encryptDecrypt.decryptText(checksum);
         return objectMapper.readValue(decryptedJson, clazz);
     }
+
+    public <T> T decryptWithFixedKey(String checksum, Class<T> clazz) throws Exception {
+        CipherEncryption cipher = new CipherEncryption("tHeApAcHe2578934"); // fixed key
+        String decryptedJson = cipher.decrypt(checksum);
+        return objectMapper.readValue(decryptedJson, clazz);
+    }
+
 }
