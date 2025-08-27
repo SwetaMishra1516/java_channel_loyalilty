@@ -31,15 +31,30 @@ public class DataSourceConfig {
         return createDataSource(url, username, password, driverClassName);
     }
 
+//    private DataSource createDataSource(String url, String username, String password, String driverClassName) {
+//        HikariDataSource dataSource = new HikariDataSource();
+//        dataSource.setJdbcUrl(url);
+//        dataSource.setUsername(username);
+//        dataSource.setPassword(password);
+//        dataSource.setDriverClassName(driverClassName);
+//        dataSource.setMaximumPoolSize(1);
+//        dataSource.setMinimumIdle(1);
+//        return dataSource;
+//    }
     private DataSource createDataSource(String url, String username, String password, String driverClassName) {
         HikariDataSource dataSource = new HikariDataSource();
         dataSource.setJdbcUrl(url);
         dataSource.setUsername(username);
         dataSource.setPassword(password);
         dataSource.setDriverClassName(driverClassName);
-        dataSource.setMaximumPoolSize(1);
-        dataSource.setMinimumIdle(1);
+
+        // ⚡ Pool size sahi rakho
+        dataSource.setMaximumPoolSize(2);  // minimum 10 rakho, load ke hisaab se adjust karo
+        dataSource.setMinimumIdle(2);       // idle connections ready rakho
+        dataSource.setIdleTimeout(30000);   // 30 sec
+        dataSource.setConnectionTimeout(30000); // 30 sec
+        dataSource.setMaxLifetime(1800000); // 30 min
         return dataSource;
     }
-}
 
+}
