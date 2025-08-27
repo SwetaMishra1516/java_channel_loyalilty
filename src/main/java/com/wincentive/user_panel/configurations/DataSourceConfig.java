@@ -49,8 +49,8 @@ public class DataSourceConfig {
         dataSource.setDriverClassName(driverClassName);
 
         // ⚡ Pool size sahi rakho
-        dataSource.setMaximumPoolSize(1);  // minimum 10 rakho, load ke hisaab se adjust karo
-        dataSource.setMinimumIdle(1);       // idle connections ready rakho
+        dataSource.setMaximumPoolSize(2);  // minimum 10 rakho, load ke hisaab se adjust karo
+        dataSource.setMinimumIdle(2); // idle connections ready rakho
         dataSource.setIdleTimeout(30000);   // 30 sec
         dataSource.setConnectionTimeout(30000); // 30 sec
         dataSource.setMaxLifetime(1800000); // 30 min
