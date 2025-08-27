@@ -1,12 +1,15 @@
 package com.wincentive.user_panel.services;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wincentive.user_panel.models.DynamicVarForWhatsAppTemplates;
 import com.wincentive.user_panel.models.WhatsAppTemplate;
+import com.wincentive.user_panel.read_repo.DynamicVarForWhatsAppTemplatesRepository;
 import com.wincentive.user_panel.read_repo.WhatsAppTemplateRepository;
 import com.wincentive.user_panel.request_dto.ChecksumRequest;
 import com.wincentive.user_panel.request_dto.UserStatusRequest;
 import com.wincentive.user_panel.utilities.CipherEncryption;
 import com.wincentive.user_panel.utilities.RequestDecryptor;
+import com.wincentive.user_panel.write_repo.UsersDataRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -14,8 +17,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.lang.reflect.Field;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +28,8 @@ public class WhatsAppBotService {
     private final UserService userService;
     private final WhatsAppTemplateRepository templateRepository;
     private final ObjectMapper objectMapper;
+    private final UsersDataRepository usersDataRepository;
+    private final DynamicVarForWhatsAppTemplatesRepository dynamicVarForWhatsAppTemplatesRepository;
 
     public void processUserStatus(ChecksumRequest request) throws Exception {
         UserStatusRequest body = requestDecryptor.decryptWithFixedKey(request.getChecksum(), UserStatusRequest.class);
@@ -32,14 +37,87 @@ public class WhatsAppBotService {
         String statusCode = userService.getUserStatusByPhoneNumber(phoneNumber);
         String templateName = mapStatusToTemplate(statusCode);
 
-        String intraktRegisteredTemplate = templateRepository.findByTemplatesName(templateName).map(WhatsAppTemplate::getIntraktRegisteredTemplate).orElse("NO_TEMPLATE_FOUND");
+        // ✅ Agar approved mila toh user ka pura data console pe sout karo
+        if ("approved".equals(templateName)) {
+            usersDataRepository.findByMobileNumber(phoneNumber).ifPresent(user -> {
+                System.out.println("✅ Approved User Full Data = " + user);
+            });
+        }
+
+        Optional<WhatsAppTemplate> templateOpt = templateRepository.findByTemplatesName(templateName);
+
+        String intraktRegisteredTemplate = templateOpt.map(WhatsAppTemplate::getIntraktRegisteredTemplate)
+                .orElse("NO_TEMPLATE_FOUND");
+
+        int dynamicVars = templateOpt
+                .map(WhatsAppTemplate::getDynamicVariablesForTemplate)
+                .map(val -> {
+                    try {
+                        return Integer.parseInt(val);
+                    } catch (NumberFormatException e) {
+                        return 0;
+                    }
+                })
+                .orElse(0);
 
         Map<String, Object> requestBody = new LinkedHashMap<>();
         requestBody.put("type", "message_received");
 
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("user", Map.of("phone_number", phoneNumber));
-        data.put("message", Map.of("template", intraktRegisteredTemplate));
+
+        Map<String, Object> message = new LinkedHashMap<>();
+        message.put("template", intraktRegisteredTemplate);
+
+        if (dynamicVars == 0) {
+            // ✅ Static Template
+            message.put("templateType", "static");
+            message.put("components", new ArrayList<>()); // empty list
+        } else {
+            // ✅ Dynamic Template
+            message.put("templateType", "dynamic_Variables");
+
+            List<Map<String, Object>> components = new ArrayList<>();
+            Map<String, Object> bodyComponent = new LinkedHashMap<>();
+            bodyComponent.put("type", "body");
+
+            List<Map<String, Object>> parameters = new ArrayList<>();
+
+            // yaha templateId lo
+            Long templateId = templateOpt.map(WhatsAppTemplate::getAutoId).orElse(null);
+            if (templateId != null) {
+                List<DynamicVarForWhatsAppTemplates> vars =
+                        dynamicVarForWhatsAppTemplatesRepository.findByTemplateIdOrderByVarIndexAsc(templateId);
+
+                usersDataRepository.findByMobileNumber(phoneNumber).ifPresent(user -> {
+                    for (DynamicVarForWhatsAppTemplates var : vars) {
+                        try {
+                            Field field = user.getClass().getDeclaredField(var.getVarName());
+                            field.setAccessible(true);
+                            Object value = field.get(user);
+
+                            parameters.add(Map.of(
+                                    "type", "text",
+                                    "text", value != null ? value.toString() : ""
+                            ));
+                        } catch (NoSuchFieldException | IllegalAccessException e) {
+                            parameters.add(Map.of(
+                                    "type", "text",
+                                    "text", ""   // agar field missing hai toh blank bhej do
+                            ));
+                        }
+                    }
+                });
+            }
+
+            bodyComponent.put("parameters", parameters);
+            components.add(bodyComponent);
+
+            message.put("components", components);
+        }
+
+
+        data.put("message", message);
         requestBody.put("data", data);
 
         String jsonPayload = objectMapper.writeValueAsString(requestBody);
