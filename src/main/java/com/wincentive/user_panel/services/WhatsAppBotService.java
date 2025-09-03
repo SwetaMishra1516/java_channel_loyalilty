@@ -125,7 +125,7 @@ public class WhatsAppBotService {
     }
 
     private String mapStatusToTemplate(String statusCode) {
-        if (statusCode == null) return "NO_DATA_FOUND";
+//        if (statusCode == null) return "NO_DATA_FOUND";
 
         switch (statusCode) {
             case "0": return "pending";
