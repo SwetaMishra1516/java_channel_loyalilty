@@ -1,7 +1,11 @@
 package com.wincentive.user_panel.services;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wincentive.user_panel.request_dto.ChecksumRequest;
+import com.wincentive.user_panel.utilities.CipherEncryption;
 import com.wincentive.user_panel.utilities.Exceptions;
 import com.wincentive.user_panel.models.*;
+import com.wincentive.user_panel.utilities.RequestDecryptor;
 import com.wincentive.user_panel.write_repo.BusinessInformationRepository;
 import com.wincentive.user_panel.write_repo.FormValueRepository;
 import com.wincentive.user_panel.write_repo.UserKycDocumentsRepository;
@@ -9,10 +13,13 @@ import com.wincentive.user_panel.write_repo.UsersDataRepository;
 import com.wincentive.user_panel.request_dto.FormFieldRequest;
 import com.wincentive.user_panel.request_dto.InstructionFormRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -137,8 +144,49 @@ public class FormDataService {
             dynamicFormValue.setUser(userData);
         }
         formValueRepository.saveAll(dynamicFormValueList);
+
+        // ✅ After save, trigger WhatsApp
+// ✅ Send WhatsApp chatbot message
+        if (userData.getMobileNumber() != null) {
+            try {
+                // Build inner JSON (the actual WhatsApp message data)
+                Map<String, Object> innerPayload = new LinkedHashMap<>();
+                innerPayload.put("name", userData.getFirstName());
+                innerPayload.put("from", userData.getMobileNumber());
+                innerPayload.put("body", "Registration successful");
+                innerPayload.put("type", "text");
+                innerPayload.put("wa_id", userData.getMobileNumber());
+                innerPayload.put("timestamp", String.valueOf(System.currentTimeMillis() / 1000));
+
+                // Convert to JSON
+                String jsonPayload = objectMapper.writeValueAsString(innerPayload);
+
+                // Encrypt with your saltKey
+                CipherEncryption cipher = new CipherEncryption(saltKey);
+                String encryptedChecksum = cipher.encrypt(jsonPayload);
+
+                // ✅ Build ChecksumRequest (the correct input type for processUserStatus)
+                ChecksumRequest checksumRequest = new ChecksumRequest();
+                checksumRequest.setChecksum(encryptedChecksum);
+                //checksumRequest.setProjectId(projId); // only if required
+
+                // ✅ Call your WhatsApp service
+                whatsAppBotService.processUserStatus(checksumRequest);
+
+            } catch (Exception e) {
+                System.err.println("Failed to send WhatsApp chatbot message: " + e.getMessage());
+            }
+        }
+
+
+
     }
 
+    @Value("${chatBot.encryption.saltKey}")
+    private String saltKey;
+    private final WhatsAppBotService whatsAppBotService;
+    private final ObjectMapper objectMapper; // ✅ inject ObjectMapper
+    private final RequestDecryptor requestDecryptor;
     private void setFieldValueByColumnName(Object targetObject, String columnName, String value) {
         try {
             Field field = targetObject.getClass().getDeclaredField(columnName);

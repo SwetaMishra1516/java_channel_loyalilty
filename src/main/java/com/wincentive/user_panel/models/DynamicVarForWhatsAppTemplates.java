@@ -24,4 +24,12 @@ public class DynamicVarForWhatsAppTemplates {
 
     @Column(name = "varName", length = 20)
     private String varName;
+
+    // New field: component type (body, header, button, footer)
+    @Column(name = "componentType", length = 50, nullable = false)
+    private String componentType = "body";
+
+    // New field: parameter type (text, payload, url, image, etc.)
+    @Column(name = "paramType", length = 50, nullable = false)
+    private String paramType = "text";
 }

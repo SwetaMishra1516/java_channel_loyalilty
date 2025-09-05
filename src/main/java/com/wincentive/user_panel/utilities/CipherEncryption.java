@@ -14,7 +14,7 @@ public class CipherEncryption {
 
     public String encrypt(String plainText) throws Exception {
         SecretKeySpec secretKey = new SecretKeySpec(FIXED_KEY.getBytes(StandardCharsets.UTF_8), "AES");
-
+        System.out.println("Secret Key==>  "+ FIXED_KEY);
         Cipher cipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
         cipher.init(Cipher.ENCRYPT_MODE, secretKey);
 
